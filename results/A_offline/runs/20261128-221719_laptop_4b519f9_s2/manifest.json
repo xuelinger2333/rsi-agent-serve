@@ -32,7 +32,15 @@
    "n_tasks": 30
   }
  },
- "reused_samples_from": "20261128-204702_laptop_9928b1d_s2",
- "finished": "2026-11-28T22:32:34",
- "duration_s": 915.1
+ "resumed": [
+  {
+   "at": "2026-11-28T22:33:55",
+   "git_sha": "52f4092",
+   "git_dirty": false,
+   "previous_status": "ok",
+   "previous_error": null
+  }
+ ],
+ "finished": "2026-11-28T22:37:50",
+ "duration_s": 234.8
 }

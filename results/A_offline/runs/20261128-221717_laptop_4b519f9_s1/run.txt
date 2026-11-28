@@ -5,3 +5,6 @@
 [  272.8s] best_of_n: re-scoring 100 candidates from 20261128-204700_laptop_9928b1d_s1
 [  506.6s] evolve: 100 iterations
 [  738.9s] done
+[    0.1s] resume 20261128-221717_laptop_4b519f9_s1 -> results\A_offline\runs\20261128-221717_laptop_4b519f9_s1
+[    2.9s] greedy: 100 small-step iterations
+[  187.5s] done
