@@ -102,7 +102,7 @@ def openevolve_search(system: str, initial_source: str, iterations: int, seed: i
 
 
 def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: int, temperature: float,
-                  parallel: int = 4, history_len: int = 8, score_fn=None) -> dict:
+                  parallel: int = 4, history_len: int = 8, score_fn=None, arm: str = "greedy") -> dict:
     """最朴素的迭代改进：永远从当前最好的策略出发，每次只让大模型做一处小改动，变好才接受。
 
     和 OpenEvolve 方案的区别：父代永远是当前最好（不从差策略出发），改动幅度被限制在几行以内，
@@ -126,7 +126,7 @@ def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: i
 
     async def one(msgs):
         try:
-            return await llm.achat(msgs, temperature=temperature, tag="greedy")
+            return await llm.achat(msgs, temperature=temperature, tag=arm)
         except llm.BudgetExceeded as e:
             return e
         except Exception as e:
@@ -154,7 +154,7 @@ def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: i
                 history.append(f"{change} -> no code block in reply")
                 cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"no_code: {e}"]}))
                 continue
-            rec = (score_fn or score_source)(src, arm="greedy", extra={"i": used - 1, "change": change, "parent_jct": parent_jct})
+            rec = (score_fn or score_source)(src, arm=arm, extra={"i": used - 1, "change": change, "parent_jct": parent_jct})
             cands.append((src, rec))
             if rec.get("jct_mean"):
                 d = 100 * (rec["jct_mean"] / parent_jct - 1)

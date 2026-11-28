@@ -129,6 +129,7 @@ def a_offline(ctx: RunContext) -> None:
       best_of_n         大模型独立写 N 版取最好（N = 预算）
       evolve            OpenEvolve 迭代进化（整份重写，MAP-Elites + 岛模型）
       greedy            永远从当前最好出发、每次只改几行、变好才接受的朴素迭代
+      greedy_tuned      同上，但起点是调参后的 Continuum（先调参、再改结构）
     后三个需要大模型；没有配置 API 时跳过并在结论里注明。
     """
     import gzip
@@ -259,6 +260,13 @@ def a_offline(ctx: RunContext) -> None:
                 ctx.log(f"greedy: {budget} small-step iterations")
                 arms["greedy"] = search.greedy_search(system, cont_src, ref_rec, budget, cfg["temperature"],
                                                       parallel=cfg.get("parallel", 4))
+        if "greedy_tuned" in want:      # 同样的小步迭代，但从调参后的 Continuum 出发，而不是从离线拟合的出发
+            arms["greedy_tuned"] = restored("greedy_tuned", budget)
+            if not arms["greedy_tuned"]:
+                ctx.log(f"greedy_tuned: {budget} small-step iterations from the tuned policy")
+                t = arms["continuum_tuned"]
+                arms["greedy_tuned"] = search.greedy_search(system, t["best_source"], t["best"], budget, cfg["temperature"],
+                                                            parallel=cfg.get("parallel", 4), arm="greedy_tuned")
     else:
         for a in ("oneshot", "best_of_n", "evolve", "greedy"):
             skipped[a] = "没有配置大模型 API（.env 里的 RSI_LLM_API_KEY）"
@@ -318,7 +326,7 @@ def a_offline(ctx: RunContext) -> None:
     usage = llm.usage_summary(llm_log)
     cost = usage.get("cost_cny") if usage["calls"] and not llm.is_fake() else None
 
-    main = next((a for a in ("evolve", "greedy") if table.get(a, {}).get("found_valid")), None)
+    main = next((a for a in ("evolve", "greedy", "greedy_tuned") if table.get(a, {}).get("found_valid")), None)
     if main:
         d = table[main]["select_vs_tuned_pct"]
         verdict = (f"{main} " + ("胜过调参" if d <= -5 else "略好于调参" if d < 0 else "没有胜过调参")
