@@ -80,6 +80,7 @@ def openevolve_search(system: str, initial_source: str, iterations: int, seed: i
                                      max_tokens=4096, timeout=180, retries=3, retry_delay=5, random_seed=seed)]
     cfg.prompt.system_message = system
     cfg.prompt.include_artifacts = True
+    cfg.prompt.suggest_simplification_after_chars = 12000  # 默认 500 字符就催促精简，会误导
     cfg.database.random_seed = seed
     cfg.database.num_islands = islands
     cfg.database.population_size = 200
