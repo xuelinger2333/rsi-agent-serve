@@ -113,3 +113,267 @@ def p0_headroom(ctx: RunContext) -> None:
     ctx.save_text("summary.md", "\n".join(summary) + "\n")
     ctx.save_text("best_policy.py", render_with_params(
         (BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), top["tuned_params"]))
+
+
+@experiment("A_offline")
+def a_offline(ctx: RunContext) -> None:
+    """阶段 A：离线进化是否优于调参，收益来自哪里（Q2、Q3、Q6）。
+
+    各方案在 evolve 集上用相同的评估次数预算搜索，选出的策略在 select 集上比较。
+      continuum         离线拟合的 Continuum（参考线，也是进化的起点）
+      continuum_tuned   对 Continuum 参数做贝叶斯优化
+      random_search     从参数化策略族随机抽
+      oneshot           大模型写一版，不迭代
+      best_of_n         大模型独立写 N 版取最好（N = 预算）
+      evolve            OpenEvolve 迭代进化
+    后三个需要大模型；没有配置 API 时跳过并在结论里注明。
+    """
+    import gzip
+    import json
+    import os
+    import shutil
+
+    from rsi.evolve import llm
+    from rsi.evolve import search
+    from rsi.evolve.evaluator import context, score_source
+    from rsi.evolve.prompt import system_prompt
+    from rsi.paths import resolve
+
+    cfg, budget = ctx.cfg, ctx.cfg["budget"]
+    evolve, select = ctx.traces("evolve"), ctx.traces("select")
+    tstats = tool_stats(evolve)
+    fitted = fit_continuum(evolve)
+    seeds = _seeds(ctx)
+    arch = ctx.dir / "archive"
+    arch.mkdir()
+    evals_log, llm_log = arch / "evals.jsonl", arch / "llm_io.jsonl"
+    ectx = {"traces": str(resolve(cfg["traces"]["evolve"])), "calibration": str(resolve(cfg["calibration"])),
+            "rates": cfg["rates"], "seeds": seeds, "n_tasks": cfg.get("n_tasks"), "stats_enabled": False,
+            "ref_params": fitted, "evals_log": str(evals_log)}
+    ctx.save_json("archive/eval_context.json", ectx)
+    os.environ["RSI_EVAL_CONTEXT"] = str(arch / "eval_context.json")
+    os.environ["RSI_LLM_LOG"] = str(llm_log)
+    st = context()
+    spec_e, ref_e = st["spec"], st["ref"]
+    # select 集：换任务，也换到达种子
+    spec_s = EvalSpec(select, ctx.calib, cfg["rates"], [s + 500 for s in seeds], n_tasks=cfg.get("n_tasks"))
+    ref_s = evaluate(baseline("continuum", fitted), spec_s)
+
+    cont_src = render_with_params((BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), fitted)
+    ref_rec = score_source(cont_src, arm="continuum")
+    arms: dict = {"continuum": {"best_source": cont_src, "best": ref_rec, "n_evals": 1}}
+    skipped: dict = {}
+
+    ctx.log(f"continuum_tuned: {budget} trials")
+    params, _, hist = tune_continuum(evolve, spec_e, ref_e, budget, ctx.seed)
+    src = render_with_params((BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), params)
+    with open(evals_log, "a", encoding="utf-8") as f:       # 调参的逐次记录并入同一份日志
+        for h in hist:
+            f.write(json.dumps({"arm": "continuum_tuned", "valid": h["valid"], "jct_mean": h["jct_mean"],
+                                "params": h["params"]}, ensure_ascii=False) + "\n")
+    arms["continuum_tuned"] = {"best_source": src, "best": score_source(src, arm="continuum_tuned_final"), "n_evals": budget}
+
+    ctx.log(f"random_search: {budget} samples")
+    arms["random_search"] = search.random_search(sorted(tstats), budget, ctx.seed)
+
+    if llm.available():
+        system = system_prompt(ctx.calib, tstats, stats_enabled=False)
+        ctx.save_text("archive/system_prompt.txt", system)
+        ctx.log("oneshot")
+        arms["oneshot"] = search.llm_samples(system, cont_src, ref_rec["feedback"], 1, "oneshot", cfg["temperature"])
+        ctx.log(f"best_of_n: {budget} samples")
+        arms["best_of_n"] = search.llm_samples(system, cont_src, ref_rec["feedback"], budget, "best_of_n", cfg["temperature"])
+        ctx.log(f"evolve: {budget} iterations")
+        arms["evolve"] = search.openevolve_search(system, cont_src, budget, ctx.seed, arch,
+                                                  temperature=cfg["temperature"], parallel=cfg.get("parallel", 4))
+    else:
+        for a in ("oneshot", "best_of_n", "evolve"):
+            skipped[a] = "没有配置大模型 API（.env 里的 RSI_LLM_API_KEY）"
+        ctx.log("LLM arms skipped: no API configured")
+
+    # 学习曲线：各方案到第 k 次评估为止的最好有效成绩
+    curve, counts = io.StringIO(), {}
+    w = csv.writer(curve, lineterminator="\n")
+    w.writerow(["arm", "eval", "valid", "jct_mean", "best_so_far"])
+    with open(evals_log, encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            a = r["arm"]
+            if a.endswith("_final") or a == "continuum":
+                continue
+            c = counts.setdefault(a, {"n": 0, "invalid": 0, "best": None, "reasons": {}})
+            c["n"] += 1
+            if r["valid"]:
+                c["best"] = r["jct_mean"] if c["best"] is None else min(c["best"], r["jct_mean"])
+            else:
+                c["invalid"] += 1
+                for reason in r.get("reasons") or ["invalid"]:
+                    key = reason.split(": ")[-2 if reason.startswith("rate=") else 0].split(":")[0]
+                    c["reasons"][key] = c["reasons"].get(key, 0) + 1
+            w.writerow([a, c["n"], int(r["valid"]), r["jct_mean"], c["best"]])
+    ctx.save_text("curve.csv", curve.getvalue())
+
+    # 在 select 集上比较
+    table, rows = {}, []
+    for name, a in arms.items():
+        row = {"n_evals": a["n_evals"], "found_valid": a["best_source"] is not None}
+        if a["best_source"]:
+            ctx.save_text(f"policies/{name}.py", a["best_source"])
+            from rsi.policies.loader import load_source
+            rs = evaluate(load_source(a["best_source"]), spec_s, ref_s)
+            row.update(evolve_jct=a["best"]["jct_mean"], evolve_vs_ref_pct=100 * (a["best"]["jct_mean"] / ref_e["jct_mean"] - 1),
+                       select_jct=rs["jct_mean"], select_valid=rs["valid"],
+                       select_vs_ref_pct=100 * (rs["jct_mean"] / ref_s["jct_mean"] - 1),
+                       select_reasons=rs["reasons"][:3], lines=len(a["best_source"].splitlines()))
+        c = counts.get(name, {})
+        row.update(invalid=c.get("invalid", 0), invalid_reasons=c.get("reasons", {}))
+        table[name] = row
+    tuned = table["continuum_tuned"]
+    for name, row in table.items():
+        if row["found_valid"]:
+            row["select_vs_tuned_pct"] = 100 * (row["select_jct"] / tuned["select_jct"] - 1)
+            rows.append([name, row["n_evals"], row["invalid"], row["evolve_jct"], row["evolve_vs_ref_pct"],
+                         row["select_jct"], row["select_vs_ref_pct"], row["select_vs_tuned_pct"],
+                         "是" if row["select_valid"] else "否", row["lines"]])
+        else:
+            rows.append([name, row["n_evals"], row["invalid"], "-", "-", "-", "-", "-", "没找到有效策略", "-"])
+    usage = llm.usage_summary(llm_log)
+    cost = None
+    if cfg.get("price_per_mtok_in") is not None and cfg.get("price_per_mtok_out") is not None:
+        cost = (usage["prompt_tokens"] * cfg["price_per_mtok_in"] + usage["completion_tokens"] * cfg["price_per_mtok_out"]) / 1e6
+
+    main = "evolve" if table.get("evolve", {}).get("found_valid") else None
+    if main:
+        d = table[main]["select_vs_tuned_pct"]
+        verdict = ("进化胜过调参" if d <= -5 else "进化略好于调参" if d < 0 else "进化没有胜过调参") + "（select 集，单个种子）"
+        head = {"metric": "进化策略在 select 集上的平均完成时间(秒)", "value": table[main]["select_jct"],
+                "baseline": "continuum_tuned", "baseline_value": tuned["select_jct"], "delta_pct": d, "verdict": verdict}
+    else:
+        best_name = min((n for n, r in table.items() if r["found_valid"]), key=lambda n: table[n]["select_jct"])
+        head = {"metric": f"不含大模型的最好方案（{best_name}）在 select 集上的平均完成时间(秒)",
+                "value": table[best_name]["select_jct"], "baseline": "continuum_tuned",
+                "baseline_value": tuned["select_jct"], "delta_pct": table[best_name]["select_vs_tuned_pct"],
+                "verdict": "大模型方案未运行" if skipped else "进化没有找到有效策略"}
+    if llm.is_fake():
+        head["verdict"] = "假模型，仅验证流程"
+    ctx.metrics = {"headline": head, "arms": table, "skipped": skipped, "budget": budget, "llm": usage,
+                   "llm_cost": cost, "llm_model": "fake" if llm.is_fake() else llm.settings()["model"],
+                   "ref": {"evolve_jct": ref_e["jct_mean"], "select_jct": ref_s["jct_mean"]}}
+    summary = [
+        f"# A 离线进化 — {ctx.run_id}", "",
+        f"标定：`{ctx.calib.name}`" + ("（占位值，未经真机测量）" if ctx.calib.placeholder else "")
+        + f"；到达率 {cfg['rates']}；每次模拟 {cfg.get('n_tasks') or len(evolve)} 个任务；每个方案的评估预算 {budget} 次；"
+        + f"大模型：{ctx.metrics['llm_model']}。", "",
+        f"**结论：{head['verdict']}**", "",
+        _table(["方案", "评估次数", "无效候选", "evolve 完成时间", "对参考%", "select 完成时间", "对参考%", "对调参%", "select 有效", "行数"], rows), "",
+        "- “对参考”是相对离线拟合的 Continuum，“对调参”是相对贝叶斯调参后的 Continuum；负数表示更快。",
+        "- evolve 列是搜索时看到的成绩，select 列换了任务和到达种子；两者的落差就是过拟合的程度。",
+        "- 无效候选的原因分布、每次评估的源码在 `archive/evals.jsonl`；学习曲线在 `curve.csv`。", "",
+    ]
+    if skipped:
+        summary += ["未运行的方案：" + "；".join(f"{k}（{v}）" for k, v in skipped.items()), ""]
+    if usage["calls"]:
+        summary += [f"大模型调用 {usage['calls']} 次（失败 {usage['errors']} 次），输入 {usage['prompt_tokens']} token，"
+                    f"输出 {usage['completion_tokens']} token" + (f"，约 {cost:.2f} 美元。" if cost is not None else "。"), ""]
+    ctx.save_text("summary.md", "\n".join(summary) + "\n")
+    if main:
+        shutil.copyfile(ctx.dir / "policies" / "evolve.py", ctx.dir / "best_policy.py")
+    for p in (evals_log, llm_log):            # 日志压缩后保留
+        if p.exists():
+            with open(p, "rb") as src_f, gzip.open(str(p) + ".gz", "wb") as dst:
+                shutil.copyfileobj(src_f, dst)
+            p.unlink()
+
+
+def _drift_workload(a_tasks, b_tasks, n, rate, seed, switch_at=None, burst=None):
+    """前半段取 a_tasks；switch_at 之后改取 b_tasks；burst=(起始序号, 新到达率)。返回 (workload, 漂移时刻)。"""
+    rng = random.Random(f"drift-{seed}")
+    a, b = list(a_tasks), list(b_tasks or a_tasks)
+    rng.shuffle(a)
+    rng.shuffle(b)
+    t, out, t_half = 0.0, [], None
+    for i in range(n):
+        r = burst[1] if burst and i >= burst[0] else rate
+        t += rng.expovariate(r)
+        if i == n // 2:
+            t_half = t
+        src = b if switch_at is not None and i >= switch_at else a
+        task = src[i % len(src)]
+        out.append((t, {**task, "task_id": f"{task['task_id']}#{i}"}))
+    return out, t_half
+
+
+@experiment("B_stats")
+def b_stats(ctx: RunContext) -> None:
+    """阶段 B：负载漂移时，能读写 stats 的在线自适应是否有用（Q4）。
+
+    每个场景在任务序列的中点发生漂移，比较漂移之后到达的任务的平均完成时间。
+      continuum          离线拟合、固定不变（阶段 A 那类策略的代表）
+      continuum_online   人写的在线版本：每类工具的耗时分布在 stats 里实时更新
+      oracle             知道工具真实耗时、按场景调过旋钮的参考线
+    进化出的策略（A 的最优、B 的最优）在配置了大模型后加入对比。
+    """
+    from rsi.sim.engine import Simulator
+
+    cfg = ctx.cfg
+    evolve, drift = ctx.traces("evolve"), ctx.traces("drift")
+    fitted = fit_continuum(evolve)
+    n, rate, half = cfg["n_tasks"], cfg["rate"], cfg["n_tasks"] // 2
+    seeds = _seeds(ctx)
+    import itertools
+
+    pols = {"continuum": [(baseline("continuum", fitted), False, False)],
+            "continuum_online": [(baseline("continuum_online"), True, False)],
+            # 理想策略的几个旋钮按场景网格搜索，取漂移后成绩最好的一组
+            "oracle": [(baseline("oracle", {"max_hold": h, "prio_mode": pm, "protect_on_arrival": poa}), False, True)
+                       for h, pm, poa in itertools.product(cfg["oracle_holds"], ["prog_fcfs", "las"], [True, False])]}
+    scenarios = ["no_drift", "tool_slow", "workload_switch", "burst"]
+    res: dict = {}
+    for sc in scenarios:
+        res[sc] = {}
+        for name, variants in pols.items():
+            best = None
+            for lp, stats_on, oracle in variants:
+                pre, post = [], []
+                for seed in seeds:
+                    wl, t_half = _drift_workload(evolve, drift, n, rate, seed,
+                                                 switch_at=half if sc == "workload_switch" else None,
+                                                 burst=(half, cfg["burst_rate"]) if sc == "burst" else None)
+                    scale = tuple((t_half, t, cfg["slow_factor"]) for t in cfg["slow_tools"]) if sc == "tool_slow" else ()
+                    sim = Simulator(wl, ctx.calib, lp.new(), stats_enabled=stats_on, oracle=oracle, tool_scale=scale)
+                    sim.run()
+                    pre += [j for _, arr, j, _ in sim.task_records if arr < t_half]
+                    post += [j for _, arr, j, _ in sim.task_records if arr >= t_half]
+                r = {"pre_jct": sum(pre) / len(pre), "post_jct": sum(post) / len(post)}
+                if best is None or r["post_jct"] < best["post_jct"]:
+                    best = r
+            res[sc][name] = best
+        ctx.log(f"{sc}: " + ", ".join(f"{k}={v['post_jct']:.1f}" for k, v in res[sc].items()))
+    rows = []
+    for sc in scenarios:
+        c, o, orc = res[sc]["continuum"], res[sc]["continuum_online"], res[sc]["oracle"]
+        res[sc]["online_vs_static_pct"] = 100 * (o["post_jct"] / c["post_jct"] - 1)
+        res[sc]["oracle_vs_static_pct"] = 100 * (orc["post_jct"] / c["post_jct"] - 1)
+        rows.append([sc, c["pre_jct"], c["post_jct"], o["post_jct"], orc["post_jct"],
+                     res[sc]["online_vs_static_pct"], res[sc]["oracle_vs_static_pct"]])
+    d = res["tool_slow"]["online_vs_static_pct"]
+    helped = [sc for sc in scenarios[1:] if res[sc]["online_vs_static_pct"] <= -5]
+    ctx.metrics = {
+        "headline": {"metric": "工具变慢后，在线版本的漂移后完成时间(秒)", "value": res["tool_slow"]["continuum_online"]["post_jct"],
+                     "baseline": "continuum（固定）", "baseline_value": res["tool_slow"]["continuum"]["post_jct"],
+                     "delta_pct": d,
+                     "verdict": f"在线统计在 {len(helped)}/3 个漂移场景里改善 ≥5%" + (f"（{'、'.join(helped)}）" if helped else "") + "；仅人写策略"},
+        "scenarios": res, "arrival_seeds": seeds,
+    }
+    ctx.save_text("summary.md", "\n".join([
+        f"# B 在线统计量 — {ctx.run_id}", "",
+        f"标定：`{ctx.calib.name}`" + ("（占位值，未经真机测量）" if ctx.calib.placeholder else "")
+        + f"；每次模拟 {n} 个任务，到达率 {rate}/s，漂移发生在第 {half} 个任务到达时；{len(seeds)} 个到达种子。", "",
+        f"**结论：{ctx.metrics['headline']['verdict']}**", "",
+        "平均任务完成时间（秒）：", "",
+        _table(["场景", "固定策略·漂移前", "固定策略·漂移后", "在线版本·漂移后", "理想策略·漂移后", "在线对固定%", "理想对固定%"], rows), "",
+        f"- tool_slow：{cfg['slow_tools']} 的耗时乘以 {cfg['slow_factor']}；workload_switch：后半段换成 drift 集的函数调用任务；"
+        f"burst：到达率从 {rate} 跳到 {cfg['burst_rate']}。",
+        "- 理想策略知道工具真实耗时，旋钮按场景网格搜索后取最好的一组；它的规则是人写的启发式，只是知情参考线，不是上限。",
+        "- 这次只比较了人写的策略；进化出的策略在配置大模型后加入。",
+    ]) + "\n")

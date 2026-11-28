@@ -354,6 +354,7 @@ class Simulator:
         total_jct = sum(jcts) or 1.0
         makespan = self.now - min(p.arrival for p in self.progs)
         ct = sorted(self.call_times)
+        self.task_records = [(p.task_id, p.arrival, p.jct, p.wait) for p in self.progs]
         return {
             "n_tasks": n,
             "jct_mean": sum(jcts) / n,

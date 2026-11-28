@@ -102,7 +102,7 @@ class RunContext:
     def log(self, msg: str) -> None:
         line = f"[{time.time() - self._t0:7.1f}s] {msg}"
         print(line, flush=True)
-        with open(self.dir / "run.txt", "a", encoding="utf-8") as f:
+        with open(self.dir / "run.txt", "a", encoding="utf-8", newline="\n") as f:
             f.write(line + "\n")
 
     def save_json(self, name: str, obj) -> None:

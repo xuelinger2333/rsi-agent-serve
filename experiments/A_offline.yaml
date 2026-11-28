@@ -1,0 +1,15 @@
+title: 阶段 A：离线进化是否优于调参，收益来自哪里（Q2 Q3 Q6）
+n_tasks: 240
+rates: [0.10, 0.13, 0.16]
+arrival_seeds: 2
+budget: 100            # 每个方案的评估次数；大模型方案的调用次数上限与之相同
+temperature: 0.8
+parallel: 4
+# 大模型单价（美元 / 百万 token），填了才会估算花费
+price_per_mtok_in: null
+price_per_mtok_out: null
+smoke:
+  n_tasks: 120
+  rates: [0.13, 0.16]
+  arrival_seeds: 1
+  budget: 6

@@ -62,6 +62,13 @@ def cmd_report(a) -> None:
 
 
 def main(argv=None) -> None:
+    if not sys.flags.utf8_mode and argv is None:
+        # 中文 Windows 的默认编码是 GBK，第三方库按默认编码读写文件会出错；统一用 UTF-8 模式重启自己
+        import os
+        import subprocess
+
+        sys.exit(subprocess.call([sys.executable, "-X", "utf8", "-m", "rsi", *sys.argv[1:]],
+                                 env={**os.environ, "PYTHONUTF8": "1"}))
     load_env()
     for stream in (sys.stdout, sys.stderr):
         try:
