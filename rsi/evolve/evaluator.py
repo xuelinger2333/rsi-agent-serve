@@ -67,7 +67,8 @@ def score_source(source: str, arm: str = "", extra: dict | None = None, log: boo
     valid = bool(r["valid"])
     rec = {
         "ts": t0, "arm": arm, "valid": valid, "jct_mean": r.get("jct_mean"),
-        "combined_score": st["ref"]["jct_mean"] / r["jct_mean"] if valid else 0.0,
+        # 跑完但违规的候选给一半分数，让搜索能分出"差一点"和"差很多"；跑不起来的给 0
+        "combined_score": (1.0 if valid else 0.5) * st["ref"]["jct_mean"] / r["jct_mean"] if r.get("jct_mean") else 0.0,
         "reasons": r["reasons"], "n_lines": len(source.splitlines()),
         "eval_seconds": round(time.time() - t0, 3), **(extra or {}),
     }

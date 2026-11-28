@@ -5,3 +5,5 @@
 [  595.6s] best_of_n: 100 samples
 [ 1751.3s] evolve: 100 iterations
 [ 2162.7s] done
+[    0.1s] resume 20261128-204702_laptop_9928b1d_s2 -> results\A_offline\runs\20261128-204702_laptop_9928b1d_s2
+[   19.5s] done

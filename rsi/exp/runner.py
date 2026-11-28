@@ -27,6 +27,7 @@ import yaml
 
 from rsi.paths import EXPERIMENTS_DIR, RESULTS_DIR, ROOT, resolve
 from rsi.sim.calibration import load_calibration
+from rsi.eval.scoring import SCORING_VERSION
 from rsi.traces.io import file_sha, load_traces
 
 EXPERIMENTS: dict = {}
@@ -89,7 +90,7 @@ class RunContext:
             "exp_id": exp_id, "run_id": self.run_id, "title": self.cfg.get("title", ""),
             "status": "running", "started": datetime.now().isoformat(timespec="seconds"),
             "seed": seed, "smoke": smoke, "overrides": overrides or {}, "git_sha": sha, "git_dirty": dirty, "machine": machine_name(),
-            "platform": platform.platform(), "python": sys.version.split()[0],
+            "scoring_version": SCORING_VERSION, "platform": platform.platform(), "python": sys.version.split()[0],
             "command": " ".join(sys.argv[1:]),
             "calibration": {"file": self.cfg["calibration"], "name": self.calib.name,
                             "sha": self.calib.sha, "placeholder": self.calib.placeholder},

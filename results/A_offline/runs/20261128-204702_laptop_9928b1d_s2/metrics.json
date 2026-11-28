@@ -5,7 +5,7 @@
   "baseline": "continuum_tuned",
   "baseline_value": 1880.1377310997075,
   "delta_pct": -81.76265940626331,
-  "verdict": "进化胜过调参（select 集，单个种子）"
+  "verdict": "不完整，不能作为结论（大模型调用失败：evolve 68 次）；仅供参考：进化胜过调参（select 集，单个种子）"
  },
  "arms": {
   "continuum": {
@@ -80,7 +80,7 @@
    "select_vs_tuned_pct": -79.89651266239666
   },
   "evolve": {
-   "n_evals": 101,
+   "n_evals": 33,
    "found_valid": true,
    "evolve_jct": 234.63359313118505,
    "evolve_vs_ref_pct": 0.0,
@@ -102,21 +102,25 @@
  "llm": {
   "calls": 201,
   "errors": 68,
+  "corrupt_lines": 0,
   "prompt_tokens": 373313,
   "completion_tokens": 189555,
   "by_tag": {
    "oneshot": {
     "calls": 1,
+    "errors": 0,
     "prompt_tokens": 1875,
     "completion_tokens": 1013
    },
    "best_of_n": {
     "calls": 100,
+    "errors": 0,
     "prompt_tokens": 187500,
     "completion_tokens": 158010
    },
    "evolve": {
     "calls": 100,
+    "errors": 68,
     "prompt_tokens": 183938,
     "completion_tokens": 30532
    }

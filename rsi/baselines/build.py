@@ -59,6 +59,8 @@ def tune_continuum(evolve_tasks: list[dict], spec: EvalSpec, ref: dict, n_trials
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=seed))
     study.optimize(objective, n_trials=n_trials)
     best = study.best_trial.user_attrs["params"]
+    if not any(h["valid"] for h in history):        # 一个有效的都没有：退回离线拟合的参数，而不是挑一个无效的
+        best = fit_continuum(evolve_tasks)
     return best, evaluate(baseline("continuum", best), spec, ref), history
 
 

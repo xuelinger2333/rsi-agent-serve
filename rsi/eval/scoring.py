@@ -5,9 +5,14 @@
   * 加载器的静态约束不通过、策略抛异常或返回值不合法
   * 单次调用太慢：均值或 p99 超过 1 毫秒
   * 改了 stats 以外的状态（模块全局或实例属性在运行前后不一致）
-  * 饿死：某个任务的排队等待超过 20 * max(平均等待, 1 秒)
-  * 尾部：p99 完成时间比参考策略（Continuum）差 20% 以上
+  * 饿死：最长排队等待（各次模拟取平均）超过 max(参考策略的 2 倍, 60 秒)
+  * 尾部：p99 完成时间（各次模拟取平均）比参考策略（Continuum）差 20% 以上
   * 崩溃：模拟时间超过参考策略总时长的 COLLAPSE_FACTOR 倍仍有任务没完成（提前终止，省评估时间）
+
+规则版本 SCORING_VERSION = 2。版本 1 对每一次模拟单独卡 p99 和 "最长等待 > 20 * max(平均等待, 1 秒)"：
+240 个任务的 p99 只是倒数第三个任务，噪声很大；低负载下平均等待接近 0，任何 20 秒以上的等待都算饿死，
+连参考策略自己换一组到达种子都会被判无效。版本 2 改成跨模拟取平均、并且相对参考策略来判。
+没有参考策略时（评估参考策略本身）不做这两项检查。
 """
 from __future__ import annotations
 
@@ -19,8 +24,9 @@ from rsi.sim.engine import PolicyError, Simulator
 from rsi.traces.io import make_workload
 
 CALL_LIMIT_US = 1000.0
-STARVE_FACTOR = 20.0
-STARVE_FLOOR_S = 1.0
+SCORING_VERSION = 2
+STARVE_FACTOR = 2.0
+STARVE_FLOOR_S = 60.0
 P99_SLACK = 1.2
 COLLAPSE_FACTOR = 5.0
 DIAG_KEYS = ("jct_mean", "jct_p95", "jct_p99", "throughput_per_min", "cache_hit_rate",
@@ -62,8 +68,6 @@ def run_one(lp: LoadedPolicy, spec: EvalSpec, rate, seed, time_limit=float("inf"
         reasons.append("mutated_state_outside_stats")
     if m["policy_call_mean_us"] > CALL_LIMIT_US or m["policy_call_p99_us"] > CALL_LIMIT_US:
         reasons.append(f"too_slow: mean {m['policy_call_mean_us']:.0f}us p99 {m['policy_call_p99_us']:.0f}us")
-    if m["wait_max"] > STARVE_FACTOR * max(m["wait_mean"], STARVE_FLOOR_S):
-        reasons.append(f"starvation: max wait {m['wait_max']:.0f}s vs mean {m['wait_mean']:.1f}s")
     return m, reasons
 
 
@@ -78,10 +82,6 @@ def evaluate(lp: LoadedPolicy, spec: EvalSpec, ref: dict | None = None) -> dict:
             if m is None:
                 return {"valid": False, "score": None, "reasons": rs, "per_rate": {}, "runs": {}}
             reasons += [f"rate={rate} seed={seed}: {r}" for r in rs]
-            if ref is not None:
-                rp99 = ref["runs"][f"{rate}|{seed}"]["jct_p99"]
-                if m["jct_p99"] > P99_SLACK * rp99:
-                    reasons.append(f"rate={rate} seed={seed}: tail: p99 {m['jct_p99']:.0f}s vs ref {rp99:.0f}s")
             runs[f"{rate}|{seed}"] = m
             ms.append(m)
         agg = {k: sum(m[k] for m in ms) / len(ms) for k in DIAG_KEYS}
@@ -95,6 +95,14 @@ def evaluate(lp: LoadedPolicy, spec: EvalSpec, ref: dict | None = None) -> dict:
                                     for t, d in tools.items()}
         per_rate[str(rate)] = agg
     jct = sum(a["jct_mean"] for a in per_rate.values()) / len(per_rate)
+    if ref is not None:
+        avg = lambda d, k: sum(m[k] for m in d.values()) / len(d)       # noqa: E731
+        p99, rp99 = avg(runs, "jct_p99"), avg(ref["runs"], "jct_p99")
+        if p99 > P99_SLACK * rp99:
+            reasons.append(f"tail: mean p99 {p99:.0f}s vs ref {rp99:.0f}s")
+        wmax, rwmax = avg(runs, "wait_max"), avg(ref["runs"], "wait_max")
+        if wmax > max(STARVE_FACTOR * rwmax, STARVE_FLOOR_S):
+            reasons.append(f"starvation: mean max wait {wmax:.0f}s vs ref {rwmax:.0f}s")
     out = {"valid": not reasons, "score": -jct, "jct_mean": jct, "reasons": reasons,
            "per_rate": per_rate, "runs": runs}
     if ref is not None:

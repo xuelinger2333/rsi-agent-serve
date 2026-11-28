@@ -41,19 +41,20 @@ A pinned cache blocks memory: over-protecting makes other requests wait; under-p
 Tool durations observed in the training workload (seconds):
 {tool_table}
 
-HARD CONSTRAINTS (violating any gives score 0):
+HARD CONSTRAINTS:
 - Standard library only, and only these modules: math, statistics, collections, typing, heapq, bisect,
   itertools, functools, random, operator. No file, network, print, getattr/setattr, dunder attributes, global.
 - Each method call must take well under 1 millisecond.
 - Do not keep state anywhere except `s.stats`: no instance attributes changed after __init__, no mutated
   module-level variables. Module-level constants (for example a dict of per-tool ttl) are fine.
 - At most 200 lines. Keep it readable.
-- No task may starve (max queue wait > 20x the mean), and p99 completion time must not be more than 20%
-  worse than the reference policy.
+- No task may starve (the longest queue wait must stay under 2x the reference policy's, or 60 s if that is
+  larger), and p99 completion time must not be more than 20% worse than the reference policy.
 
 SCORE: mean task completion time (arrival to last model call finished), averaged over several arrival rates
 and random seeds; lower is better. combined_score = reference_time / your_time, so above 1.0 beats the
 reference (a hand-written Continuum-style policy: per-tool ttl, first-come-first-served by task).
+A policy that runs but breaks the starvation or p99 rule gets half of that score; one that cannot run gets 0.
 
 Reply with the complete new policy file in one ```python block. Change the decision logic, not just constants,
 when the feedback suggests a structural weakness."""
