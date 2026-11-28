@@ -1,0 +1,20 @@
+title: 阶段 C：在线进化能否跟上负载漂移（Q4 Q6）
+n_tasks: 200           # 每段的任务数
+epochs: 6
+drift_epoch: 3         # 从第几段起漂移（从 0 数）
+k_per_epoch: 12        # 在线方法每段的搜索次数（调参试验数 = 大模型调用数）
+shadow_margin_pct: 1.0
+temperature: 0.8
+parallel: 4
+llm_budget_cny: 0.8
+scenarios:
+  burst: {rate_before: 0.13, rate_after: 0.18}
+  switch: {rate_before: 0.13, rate_after: 0.75, switch_pool: true}    # 换成函数调用类任务；0.75 是这类任务开始排队的到达率
+static_policies:
+  tuned: policies/evolved/A_tuned_s2.py
+  greedy: policies/evolved/A_greedy_s2.py
+smoke:
+  n_tasks: 80
+  epochs: 3
+  drift_epoch: 1
+  k_per_epoch: 4

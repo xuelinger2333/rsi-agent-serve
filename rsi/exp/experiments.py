@@ -579,3 +579,154 @@ Be specific and brief (under 500 words in total)."""
         f"大模型调用 {usage['calls']} 次，输入 {usage['prompt_tokens']} token，输出 {usage['completion_tokens']} token，"
         f"估算约 {usage.get('cost_cny', 0):.2f} 元。", "",
         "判定（是否提出了后来实际起作用的修改）由人读回复后写在 `results/D_meta/README.md`。", ""]))
+
+
+@experiment("C_online")
+def c_online(ctx: RunContext) -> None:
+    """阶段 C：在线进化。负载分成若干段（epoch），中途发生漂移；每段结束后可以用刚观察到的任务更新策略（Q4 Q6）。
+
+    每段是一次独立的模拟（上一段的排队状态不带到下一段，这是简化）。在线方法的流程：
+      1. 回滚检查：如果上一段换过策略，用本段观察到的任务回放比较新旧策略，旧的明显更好就退回去；
+      2. 搜索：在本段任务的回放上找更好的策略；
+      3. 影子验证：候选要在另一组到达种子的回放上比当前策略好 shadow_margin_pct 以上才上线。
+    方法：
+      static            离线拟合的 Continuum，从不更新
+      static_*          配置里给的静态策略文件（阶段 A 的产物）
+      refit             每段用最新任务重新拟合各工具的保留时间（不搜索）
+      retune            每段做 k 次贝叶斯调参（不花钱的对照）
+      llm_greedy        每段做 k 次大模型小步迭代
+    """
+    import json
+    import os
+
+    from rsi.evolve import llm, search
+    from rsi.evolve.evaluator import feedback_text
+    from rsi.evolve.prompt import system_prompt
+    from rsi.policies.loader import PolicyViolation, load_policy, load_source
+    from rsi.traces.io import make_workload
+
+    cfg = ctx.cfg
+    evolve, drift_pool = ctx.traces("evolve"), ctx.traces("drift")
+    N, E, D, k = cfg["n_tasks"], cfg["epochs"], cfg["drift_epoch"], cfg["k_per_epoch"]
+    margin = 1 - cfg["shadow_margin_pct"] / 100
+    base_src = (BASELINE_DIR / "continuum.py").read_text(encoding="utf-8")
+    src_of = lambda params: render_with_params(base_src, params)      # noqa: E731
+    static_src = src_of(fit_continuum(evolve))
+    statics = {"static": static_src}
+    for name, path in (cfg.get("static_policies") or {}).items():
+        statics[f"static_{name}"] = resolve_path(path).read_text(encoding="utf-8")
+    online = ["refit", "retune"] + (["llm_greedy"] if llm.available() else [])
+    evals_log = ctx.dir / "evals.jsonl"
+    os.environ["RSI_LLM_LOG"] = str(ctx.dir / "llm_io.jsonl")
+    if cfg.get("llm_budget_cny"):
+        os.environ["RSI_LLM_BUDGET_CNY"] = str(cfg["llm_budget_cny"])
+
+    def jct(src: str, spec: EvalSpec, ref: dict | None):
+        try:
+            return evaluate(load_source(src), spec, ref)
+        except PolicyViolation as e:
+            return {"valid": False, "jct_mean": None, "reasons": e.reasons, "per_rate": {}}
+
+    res: dict = {}
+    for sc, sc_cfg in cfg["scenarios"].items():
+        cur = {m: static_src for m in online}
+        prev = {m: None for m in online}
+        stat = {m: {"deploys": 0, "rollbacks": 0, "rejected": 0} for m in online}
+        realized: dict = {m: [] for m in list(statics) + online}
+        for e in range(E):
+            after = e >= D
+            pool = drift_pool if (after and sc_cfg.get("switch_pool")) else evolve
+            rate = sc_cfg["rate_after"] if after else sc_cfg["rate_before"]
+            wl = make_workload(pool, rate, 100000 * ctx.seed + 100 * e + 1, N)
+            actual = EvalSpec(pool, ctx.calib, [rate], [0], n_tasks=N)
+            actual._workloads[(rate, 0)] = wl
+            ref_actual = evaluate(load_source(static_src), actual)
+            for m, src in {**statics, **cur}.items():
+                r = ref_actual if m == "static" else jct(src, actual, ref_actual)
+                realized[m].append(r["jct_mean"])
+            ctx.log(f"{sc} epoch {e}{' (drifted)' if after else ''}: "
+                    + ", ".join(f"{m}={v[-1]:.0f}" if v[-1] else f"{m}=collapse" for m, v in realized.items()))
+            if e == E - 1:
+                break
+            # 本段观察到的东西：任务和到达率。回放 = 同一批任务换到达时间重排
+            seen = [t for _, t in wl]
+            rate_obs = N / wl[-1][0]
+            s0 = 100000 * ctx.seed + 100 * e
+            search_spec = EvalSpec(seen, ctx.calib, [rate_obs], [s0 + 10, s0 + 11])
+            shadow_spec = EvalSpec(seen, ctx.calib, [rate_obs], [s0 + 20, s0 + 21])
+            ref_search, ref_shadow = evaluate(load_source(static_src), search_spec), evaluate(load_source(static_src), shadow_spec)
+            for m in online:
+                # 1. 回滚检查
+                if prev[m] is not None:
+                    a, b = jct(cur[m], shadow_spec, ref_shadow), jct(prev[m], shadow_spec, ref_shadow)
+                    if b["valid"] and (not a["valid"] or b["jct_mean"] < a["jct_mean"] * margin):
+                        cur[m], stat[m]["rollbacks"] = prev[m], stat[m]["rollbacks"] + 1
+                prev[m] = None
+
+                def score_fn(src, arm="", extra=None, _m=m):
+                    r = jct(src, search_spec, ref_search)
+                    with open(evals_log, "a", encoding="utf-8") as f:
+                        f.write(json.dumps({"scenario": sc, "epoch": e, "method": _m, "valid": bool(r["valid"]),
+                                            "jct_mean": r.get("jct_mean"), "reasons": r["reasons"], **(extra or {}),
+                                            "source": src}, ensure_ascii=False) + "\n")
+                    return {"valid": bool(r["valid"]), "jct_mean": r.get("jct_mean"), "reasons": r["reasons"],
+                            "feedback": feedback_text(r, ref_search)}
+
+                # 2. 搜索
+                cand = None
+                if m == "refit":
+                    cand = src_of(fit_continuum(seen))
+                elif m == "retune":
+                    params, _, _ = tune_continuum(seen, search_spec, ref_search, k, 100 * ctx.seed + e)
+                    cand = src_of(params)
+                elif m == "llm_greedy":
+                    init = score_fn(cur[m], extra={"i": -1, "change": "(current policy)"})
+                    if init["valid"]:
+                        out = search.greedy_search(system_prompt(ctx.calib, tool_stats(seen), False), cur[m], init, k,
+                                                   cfg["temperature"], parallel=cfg.get("parallel", 4), score_fn=score_fn)
+                        cand = out["best_source"]
+                # 3. 影子验证
+                if cand and cand != cur[m]:
+                    a, b = jct(cur[m], shadow_spec, ref_shadow), jct(cand, shadow_spec, ref_shadow)
+                    if b["valid"] and (not a["valid"] or b["jct_mean"] < a["jct_mean"] * margin):
+                        prev[m], cur[m] = cur[m], cand
+                        stat[m]["deploys"] += 1
+                    else:
+                        stat[m]["rejected"] += 1
+        mean = lambda xs: (sum(xs) / len(xs)) if xs and all(x is not None for x in xs) else None      # noqa: E731
+        res[sc] = {m: {"per_epoch": v, "pre": mean(v[:D]), "post": mean(v[D:]), "adapted": mean(v[D + 1:]),
+                       **stat.get(m, {})} for m, v in realized.items()}
+        for m in online:
+            ctx.save_text(f"policies/{sc}_{m}_final.py", cur[m])
+    usage = llm.usage_summary(ctx.dir / "llm_io.jsonl")
+    pct = lambda a, b: 100 * (a / b - 1) if a and b else None      # noqa: E731
+    lines = [f"# C 在线进化 — {ctx.run_id}", "",
+             f"标定：`{ctx.calib.name}`" + ("（占位值，未经真机测量）" if ctx.calib.placeholder else "")
+             + f"；{E} 段、每段 {N} 个任务，第 {D} 段起漂移；在线方法每段搜索 {k} 次；影子验证门槛 {cfg['shadow_margin_pct']}%。", ""]
+    head = None
+    for sc, r in res.items():
+        base = r["static"]
+        rows = [[m, d["pre"], d["post"], pct(d["post"], base["post"]), d["adapted"], pct(d["adapted"], base["adapted"]),
+                 d.get("deploys", "-"), d.get("rejected", "-"), d.get("rollbacks", "-")] for m, d in r.items()]
+        lines += [f"## {sc}：到达率 {cfg['scenarios'][sc]['rate_before']} → {cfg['scenarios'][sc]['rate_after']}"
+                  + ("，任务换成 drift 集" if cfg["scenarios"][sc].get("switch_pool") else ""), "",
+                  _table(["方法", "漂移前", "漂移后", "对 static%", "适应后（漂移后第 2 段起）", "对 static%", "上线次数", "影子验证拒绝", "回滚"], rows), ""]
+        if "llm_greedy" in r and head is None:
+            d = pct(r["llm_greedy"]["adapted"], r["retune"]["adapted"])
+            head = {"metric": f"{sc}：llm_greedy 适应后的平均完成时间(秒)", "value": r["llm_greedy"]["adapted"],
+                    "baseline": "retune（在线调参）", "baseline_value": r["retune"]["adapted"], "delta_pct": d,
+                    "verdict": (f"在线大模型迭代对在线调参 {d:+.1f}%（{sc}，单个种子）" if d is not None else "有方法崩溃，见 summary")}
+    lines += ["- 完成时间为各段平均的平均（秒）；“适应后”去掉了漂移发生的那一段，因为那一段里所有在线方法用的还是漂移前的策略。",
+              "- 每段是独立模拟，上一段的排队和缓存状态不带到下一段。", ""]
+    if usage["calls"]:
+        lines += [f"大模型调用 {usage['calls']} 次（失败 {usage['errors']} 次），输入 {usage['prompt_tokens']} token，"
+                  f"输出 {usage['completion_tokens']} token，估算约 {usage.get('cost_cny', 0):.2f} 元。", ""]
+    ctx.metrics = {"headline": head or {"metric": "retune 适应后的平均完成时间(秒)", "value": None, "baseline": "", "baseline_value": None,
+                                        "delta_pct": None, "verdict": "大模型方案未运行"},
+                   "scenarios": res, "llm": usage}
+    if llm.is_fake():
+        ctx.metrics["headline"]["verdict"] = "假模型，仅验证流程"
+    if usage.get("errors"):
+        ctx.status = "incomplete"
+        ctx.metrics["headline"]["verdict"] = "不完整（大模型调用失败）；" + ctx.metrics["headline"]["verdict"]
+    ctx.save_text("summary.md", "\n".join(lines) + "\n")
