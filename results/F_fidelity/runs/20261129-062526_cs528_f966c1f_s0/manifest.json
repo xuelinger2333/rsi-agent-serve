@@ -1,0 +1,49 @@
+{
+ "exp_id": "F_fidelity",
+ "run_id": "20261129-062526_cs528_f966c1f_s0",
+ "title": "模拟器与真机对照（Q3）",
+ "status": "running",
+ "started": "2026-11-29T06:25:26",
+ "seed": 0,
+ "smoke": false,
+ "overrides": {
+  "split": "select",
+  "n_tasks": 100,
+  "rates": [
+   0.08,
+   0.09
+  ],
+  "no_touch": [],
+  "policies": {
+   "continuum": "continuum_fitted",
+   "real_tuned": "policies/evolved/A_real_tuned_s2.py",
+   "real_greedy_tuned": "policies/evolved/A_real_greedy_tuned_s2.py",
+   "placeholder_greedy": "policies/evolved/A_greedy_s2.py"
+  }
+ },
+ "git_sha": "f966c1f",
+ "git_dirty": false,
+ "machine": "cs528",
+ "scoring_version": 2,
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+ "python": "3.12.13",
+ "command": "exp F_fidelity --seed 0 --set split=select --set n_tasks=100 --set rates=[0.08, 0.09] --set no_touch=[] --set policies={continuum: continuum_fitted, real_tuned: policies/evolved/A_real_tuned_s2.py, real_greedy_tuned: policies/evolved/A_real_greedy_tuned_s2.py, placeholder_greedy: policies/evolved/A_greedy_s2.py}",
+ "calibration": {
+  "file": "calibration/cs528_3090_qwen25_7b.yaml",
+  "name": "cs528_3090_qwen25_7b",
+  "sha": "7a1e2058287b",
+  "placeholder": false
+ },
+ "traces": {
+  "select": {
+   "file": "traces/synthetic/select.jsonl",
+   "sha": "c158051de5c5",
+   "n_tasks": 30
+  },
+  "evolve": {
+   "file": "traces/synthetic/evolve.jsonl",
+   "sha": "e48c77981499",
+   "n_tasks": 60
+  }
+ }
+}

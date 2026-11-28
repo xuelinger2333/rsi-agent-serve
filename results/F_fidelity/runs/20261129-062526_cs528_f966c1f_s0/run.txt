@@ -1,0 +1,2 @@
+[    0.0s] run 20261129-062526_cs528_f966c1f_s0 -> results/F_fidelity/runs/20261129-062526_cs528_f966c1f_s0
+[    0.1s] r0.08_continuum: 模拟 step=373.7s fluid=200.2s 占位=195.9s，开始真机回放
