@@ -99,3 +99,71 @@ def openevolve_search(system: str, initial_source: str, iterations: int, seed: i
     shutil.rmtree(out, ignore_errors=True)
     shutil.rmtree(work_dir / "logs", ignore_errors=True)
     return res
+
+
+def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: int, temperature: float,
+                  parallel: int = 4, history_len: int = 8) -> dict:
+    """最朴素的迭代改进：永远从当前最好的策略出发，每次只让大模型做一处小改动，变好才接受。
+
+    和 OpenEvolve 方案的区别：父代永远是当前最好（不从差策略出发），改动幅度被限制在几行以内，
+    并且把最近几次尝试的结果告诉模型。每轮并行生成 parallel 个子代，总调用次数 = budget。
+    """
+    import asyncio
+
+    best_src, best = initial_source, initial_rec
+    history: list[str] = []
+    cands, used, stop = [], 0, False
+
+    def prompt() -> list[dict]:
+        hist = "\n".join(f"- {h}" for h in history[-history_len:]) or "- (none yet)"
+        user = (f"Current best policy:\n```python\n{best_src}```\n\nIts evaluation feedback:\n{best['feedback']}\n\n"
+                f"Recent attempts (each was one change to the best policy at that time):\n{hist}\n\n"
+                "Make ONE small, targeted change to the current best policy: alter at most about 10 lines and keep "
+                "everything else byte-for-byte identical. Do not repeat a change that already failed.\n"
+                "Reply with a first line `CHANGE: <one sentence describing the change>` and then the complete "
+                "file in one ```python block.")
+        return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+    async def one(msgs):
+        try:
+            return await llm.achat(msgs, temperature=temperature, tag="greedy")
+        except llm.BudgetExceeded as e:
+            return e
+        except Exception as e:
+            return e
+
+    async def batch(msgs, n):
+        return await asyncio.gather(*[one(msgs) for _ in range(n)])
+
+    while used < budget and not stop:
+        n = min(parallel, budget - used)
+        replies = asyncio.run(batch(prompt(), n))
+        parent_jct = best["jct_mean"]
+        for reply in replies:
+            used += 1
+            if isinstance(reply, llm.BudgetExceeded):
+                stop = True
+                continue
+            if isinstance(reply, Exception):
+                cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"llm_error: {reply}"]}))
+                continue
+            change = next((ln.split("CHANGE:", 1)[1].strip() for ln in reply.splitlines() if "CHANGE:" in ln), "?")[:160]
+            try:
+                src = llm.extract_code(reply)
+            except Exception as e:
+                history.append(f"{change} -> no code block in reply")
+                cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"no_code: {e}"]}))
+                continue
+            rec = score_source(src, arm="greedy", extra={"i": used - 1, "change": change, "parent_jct": parent_jct})
+            cands.append((src, rec))
+            if rec.get("jct_mean"):
+                d = 100 * (rec["jct_mean"] / parent_jct - 1)
+                history.append(f"{change} -> mean JCT {d:+.1f}% vs its parent"
+                               + ("" if rec["valid"] else f", INVALID ({'; '.join(rec['reasons'])[:120]})"))
+            else:
+                history.append(f"{change} -> did not run ({'; '.join(rec['reasons'])[:120]})")
+            if rec["valid"] and rec["jct_mean"] < best["jct_mean"]:
+                best_src, best = src, rec
+    res = _pick(cands + [(initial_source, initial_rec)])
+    res["n_evals"] = len(cands)
+    return res

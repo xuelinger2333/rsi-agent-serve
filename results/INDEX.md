@@ -6,6 +6,9 @@
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 22:17:19 | laptop | 4b519f9 | 2 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 346.1 | continuum_tuned | 316.6 | +9.3% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-221719_laptop_4b519f9_s2/summary.md) |
+| 2026-11-28 22:17:17 | laptop | 4b519f9 | 1 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 335.1 | continuum_tuned | 297.5 | +12.7% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-221717_laptop_4b519f9_s1/summary.md) |
+| 2026-11-28 22:00:44 | laptop | 4b519f9 | 0 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 406.7 | continuum_tuned | 365.8 | +11.2% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-220044_laptop_4b519f9_s0/summary.md) |
 | 2026-11-28 20:47:02 | laptop | 9928b1d | 2 |  | placeholder_3090_7b（占位） | incomplete | 进化策略在 select 集上的平均完成时间(秒) | 342.9 | continuum_tuned | 1880.1 | -81.8% | 不完整，不能作为结论（大模型调用失败：evolve 68 次）；仅供参考：进化胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-204702_laptop_9928b1d_s2/summary.md) |
 | 2026-11-28 20:47:00 | laptop | 9928b1d | 1 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 321.1 | continuum_tuned | 313.9 | +2.3% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-204700_laptop_9928b1d_s1/summary.md) |
 | 2026-11-28 20:46:58 | laptop | 9928b1d | 0 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 406.7 | continuum_tuned | 363.8 | +11.8% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-204658_laptop_9928b1d_s0/summary.md) |

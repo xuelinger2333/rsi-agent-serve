@@ -1,0 +1,7 @@
+[    0.1s] run 20261128-220044_laptop_4b519f9_s0 -> results\A_offline\runs\20261128-220044_laptop_4b519f9_s0
+[    5.1s] continuum_tuned: 100 trials
+[   99.4s] random_search: 100 samples
+[  406.7s] oneshot: re-scoring 1 candidates from 20261128-204658_laptop_9928b1d_s0
+[  406.7s] best_of_n: re-scoring 100 candidates from 20261128-204658_laptop_9928b1d_s0
+[  728.9s] evolve: 100 iterations
+[  959.6s] done

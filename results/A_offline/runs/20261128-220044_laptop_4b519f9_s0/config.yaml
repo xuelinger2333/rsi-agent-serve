@@ -1,0 +1,21 @@
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 A：离线进化是否优于调参，收益来自哪里（Q2 Q3 Q6）
+n_tasks: 240
+rates:
+- 0.1
+- 0.13
+- 0.16
+arrival_seeds: 2
+budget: 100
+temperature: 0.8
+parallel: 4
+llm_budget_cny: 2.0
+reuse_samples_from:
+  0: 20261128-204658_laptop_9928b1d_s0
+  1: 20261128-204700_laptop_9928b1d_s1
+  2: 20261128-204702_laptop_9928b1d_s2

@@ -1,0 +1,133 @@
+{
+ "headline": {
+  "metric": "进化策略在 select 集上的平均完成时间(秒)",
+  "value": 406.7355094519376,
+  "baseline": "continuum_tuned",
+  "baseline_value": 365.80890748223754,
+  "delta_pct": 11.187973046196898,
+  "verdict": "进化没有胜过调参（select 集，单个种子）"
+ },
+ "arms": {
+  "continuum": {
+   "n_evals": 1,
+   "found_valid": true,
+   "evolve_jct": 195.5917250181569,
+   "evolve_vs_ref_pct": 0.0,
+   "select_jct": 406.7355094519376,
+   "select_valid": true,
+   "select_vs_ref_pct": 0.0,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 11.187973046196898
+  },
+  "continuum_tuned": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 183.51845037079747,
+   "evolve_vs_ref_pct": -6.172691940949271,
+   "select_jct": 365.80890748223754,
+   "select_valid": true,
+   "select_vs_ref_pct": -10.062215129642183,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 11,
+   "invalid_reasons": {
+    "invalid": 11
+   },
+   "select_vs_tuned_pct": 0.0
+  },
+  "random_search": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 193.41960440781205,
+   "evolve_vs_ref_pct": -1.1105380916003549,
+   "select_jct": 378.6669457241428,
+   "select_valid": true,
+   "select_vs_ref_pct": -6.90093760577144,
+   "select_reasons": [],
+   "lines": 40,
+   "invalid": 92,
+   "invalid_reasons": {
+    "tail": 88,
+    "starvation": 92
+   },
+   "select_vs_tuned_pct": 3.514960401156886
+  },
+  "oneshot": {
+   "n_evals": 1,
+   "found_valid": false,
+   "invalid": 1,
+   "invalid_reasons": {
+    "policy_error": 1
+   }
+  },
+  "best_of_n": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 198.32923337569525,
+   "evolve_vs_ref_pct": 1.399603361177082,
+   "select_jct": 376.8473965289946,
+   "select_valid": true,
+   "select_vs_ref_pct": -7.348292005095958,
+   "select_reasons": [],
+   "lines": 79,
+   "invalid": 99,
+   "invalid_reasons": {
+    "tail": 86,
+    "starvation": 88,
+    "policy_error": 8,
+    "banned_name": 2,
+    "too_long": 1
+   },
+   "select_vs_tuned_pct": 3.0175561122149697
+  },
+  "evolve": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 195.5917250181569,
+   "evolve_vs_ref_pct": 0.0,
+   "select_jct": 406.7355094519376,
+   "select_valid": true,
+   "select_vs_ref_pct": 0.0,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 98,
+   "invalid_reasons": {
+    "tail": 96,
+    "starvation": 97,
+    "policy_error": 1
+   },
+   "select_vs_tuned_pct": 11.187973046196898
+  }
+ },
+ "skipped": {},
+ "budget": 100,
+ "llm": {
+  "calls": 100,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 812543,
+  "completion_tokens": 119898,
+  "by_tag": {
+   "evolve": {
+    "calls": 100,
+    "errors": 0,
+    "prompt_tokens": 812543,
+    "completion_tokens": 119898,
+    "prompt_cache_hit_tokens": 169464,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 169464,
+  "reasoning_tokens": 0,
+  "cost_cny": 1.1260602799999997
+ },
+ "llm_cost": 1.1260602799999997,
+ "llm_model": "deepseek-flash",
+ "ref": {
+  "evolve_jct": 195.5917250181569,
+  "select_jct": 406.7355094519376
+ }
+}

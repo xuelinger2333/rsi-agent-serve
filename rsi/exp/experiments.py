@@ -125,7 +125,8 @@ def a_offline(ctx: RunContext) -> None:
       random_search     从参数化策略族随机抽
       oneshot           大模型写一版，不迭代
       best_of_n         大模型独立写 N 版取最好（N = 预算）
-      evolve            OpenEvolve 迭代进化
+      evolve            OpenEvolve 迭代进化（整份重写，MAP-Elites + 岛模型）
+      greedy            永远从当前最好出发、每次只改几行、变好才接受的朴素迭代
     后三个需要大模型；没有配置 API 时跳过并在结论里注明。
     """
     import gzip
@@ -245,8 +246,14 @@ def a_offline(ctx: RunContext) -> None:
             ctx.log(f"evolve: {budget} iterations")
             arms["evolve"] = search.openevolve_search(system, cont_src, budget, ctx.seed, arch,
                                                       temperature=cfg["temperature"], parallel=cfg.get("parallel", 4))
+        if cfg.get("greedy", True):
+            arms["greedy"] = restored("greedy", budget)
+            if not arms["greedy"]:
+                ctx.log(f"greedy: {budget} small-step iterations")
+                arms["greedy"] = search.greedy_search(system, cont_src, ref_rec, budget, cfg["temperature"],
+                                                      parallel=cfg.get("parallel", 4))
     else:
-        for a in ("oneshot", "best_of_n", "evolve"):
+        for a in ("oneshot", "best_of_n", "evolve", "greedy"):
             skipped[a] = "没有配置大模型 API（.env 里的 RSI_LLM_API_KEY）"
         ctx.log("LLM arms skipped: no API configured")
 
