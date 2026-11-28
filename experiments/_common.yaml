@@ -1,0 +1,7 @@
+# 所有实验共用的设置；各实验的 yaml 可以覆盖
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl

@@ -1,0 +1,10 @@
+title: 预先检查：有没有可进化的空间（Q1）
+rates: [0.08, 0.12, 0.16, 0.20, 0.25]   # 任务/秒；占位标定下显存在 0.12 到 0.16 之间开始吃紧
+arrival_seeds: 3
+tune_trials: 60
+random_policies: 20
+smoke:
+  rates: [0.12, 0.20]
+  arrival_seeds: 1
+  tune_trials: 6
+  random_policies: 5

@@ -1,0 +1,15 @@
+# 占位标定：没有在任何真机上测过，只用于本机把流程跑通。
+# 用这份标定得到的结论一律标记为“占位标定”，上 GPU 后由 `./run.sh calibrate` 生成真实文件替换。
+name: placeholder_3090_7b
+placeholder: true
+gpu: "RTX 3090 24GB (assumed)"
+model: "7B, fp16, GQA (assumed, Qwen2.5-7B-like, 28 layers, 4 KV heads, head_dim 128)"
+# 每 token 的 KV 显存 = 层数 * 2 * KV头数 * head_dim * 2 字节 = 28*2*4*128*2
+kv_bytes_per_token: 57344
+# 24GB * 0.9 - 约 15.2GB 权重，剩下给 KV cache 的部分
+kv_budget_bytes: 6442450944
+# 单请求 prefill 速度（token/秒）；多个请求同时 prefill 时均分
+prefill_tps: 6000
+# 并发数 -> 每个请求的 decode 速度（token/秒）
+decode_tps: {1: 55, 2: 52, 4: 48, 8: 42, 16: 33, 32: 22}
+max_batch: 32

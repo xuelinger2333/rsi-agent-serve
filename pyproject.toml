@@ -1,0 +1,19 @@
+[project]
+name = "rsi-agent-serve"
+version = "0.1.0"
+description = "Self-evolving agent-serving scheduling policy: an RSI experiment bench"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pyyaml>=6",
+    "optuna>=4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
