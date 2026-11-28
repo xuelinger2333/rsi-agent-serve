@@ -1,0 +1,14 @@
+[    0.2s] run 20261128-231641_laptop_2d25c96_s0 -> results\C_online\runs\20261128-231641_laptop_2d25c96_s0
+[    1.8s] burst epoch 0: static=162, static_tuned=161, static_greedy=160, refit=162, retune=162, llm_greedy=162
+[   24.7s] burst epoch 1: static=157, static_tuned=156, static_greedy=155, refit=157, retune=155, llm_greedy=157
+[   50.3s] burst epoch 2: static=223, static_tuned=217, static_greedy=202, refit=223, retune=210, llm_greedy=223
+[   75.6s] burst epoch 3 (drifted): static=367, static_tuned=315, static_greedy=326, refit=360, retune=334, llm_greedy=367
+[  103.6s] burst epoch 4 (drifted): static=364, static_tuned=330, static_greedy=314, refit=364, retune=373, llm_greedy=363
+[  135.9s] burst epoch 5 (drifted): static=370, static_tuned=296, static_greedy=273, refit=370, retune=308, llm_greedy=343
+[  136.3s] switch epoch 0: static=162, static_tuned=161, static_greedy=160, refit=162, retune=162, llm_greedy=162
+[  157.8s] switch epoch 1: static=157, static_tuned=156, static_greedy=155, refit=157, retune=155, llm_greedy=156
+[  181.4s] switch epoch 2: static=223, static_tuned=217, static_greedy=202, refit=223, retune=210, llm_greedy=214
+[  207.0s] switch epoch 3 (drifted): static=51, static_tuned=46, static_greedy=52, refit=51, retune=325, llm_greedy=52
+[  223.1s] switch epoch 4 (drifted): static=43, static_tuned=47, static_greedy=47, refit=46, retune=37, llm_greedy=38
+[  239.0s] switch epoch 5 (drifted): static=41, static_tuned=40, static_greedy=35, refit=41, retune=31, llm_greedy=32
+[  239.0s] done

@@ -1,0 +1,26 @@
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 C：在线进化能否跟上负载漂移（Q4 Q6）
+n_tasks: 200
+epochs: 6
+drift_epoch: 3
+k_per_epoch: 12
+shadow_margin_pct: 1.0
+temperature: 0.8
+parallel: 4
+llm_budget_cny: 0.8
+scenarios:
+  burst:
+    rate_before: 0.13
+    rate_after: 0.18
+  switch:
+    rate_before: 0.13
+    rate_after: 0.75
+    switch_pool: true
+static_policies:
+  tuned: policies/evolved/A_tuned_s2.py
+  greedy: policies/evolved/A_greedy_s2.py
