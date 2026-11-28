@@ -1,0 +1,16 @@
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 预先检查：有没有可进化的空间（Q1）
+rates:
+- 0.08
+- 0.12
+- 0.16
+- 0.2
+- 0.25
+arrival_seeds: 3
+tune_trials: 60
+random_policies: 20

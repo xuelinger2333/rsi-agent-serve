@@ -52,7 +52,8 @@ def _pct(sorted_vals: list[float], q: float) -> float:
 
 class Simulator:
     def __init__(self, workload, calib: Calibration, policy, *, stats_enabled: bool = False,
-                 oracle: bool = False, tool_scale=(), max_ttl: float = 3600.0):
+                 oracle: bool = False, tool_scale=(), max_ttl: float = 3600.0,
+                 time_limit: float = INF):
         """workload: [(到达时刻, task 字典)]；tool_scale: [(起始时刻, 工具名或 '*', 倍数)]。"""
         self.cal = calib
         self.kv = calib.kv_bytes_per_token
@@ -65,6 +66,7 @@ class Simulator:
         self.oracle = oracle
         self.tool_scale = sorted(tool_scale)
         self.max_ttl = max_ttl
+        self.time_limit = time_limit      # 模拟时间超过它就判定策略让系统崩溃，提前终止
         self.progs: list[_Prog] = []
         for i, (t, task) in enumerate(sorted(workload, key=lambda x: x[0])):
             p = _Prog()
@@ -258,6 +260,17 @@ class Simulator:
     def _schedule(self) -> None:
         if not self.queue or len(self.running) >= self.max_batch:
             return
+        if self.running:
+            # 预检：连最小的请求都放不下时，不必去问策略的优先级（队列很长时这一步最贵）
+            now, kv = self.now, self.kv
+            room = self.budget - self.used + kv * sum(q.res for q in self.holders.values() if q.pinned_until <= now)
+            for p in self.queue:
+                tin, tout, prefix, _, _, _ = p.turns[p.k]
+                own = p.res if p.pinned_until > now else 0      # 自己被钉住的缓存没算进 room
+                if (tin + tout - own) * kv <= room:
+                    break
+            else:
+                return
         s = self._sstate()
         keyed = []
         for p in self.queue:
@@ -294,6 +307,8 @@ class Simulator:
                     if d < best:
                         best, who = d, p
             t_int = self.now + best
+            if self.now > self.time_limit:
+                raise PolicyError(f"collapse: simulated time exceeded {self.time_limit:.0f}s with unfinished tasks")
             dt = (t_ext if t_ext <= t_int else t_int) - self.now
             if self.used > self.mem_peak:
                 self.mem_peak = self.used

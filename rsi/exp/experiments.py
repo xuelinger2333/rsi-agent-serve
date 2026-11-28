@@ -89,7 +89,7 @@ def p0_headroom(ctx: RunContext) -> None:
     top = per_rate[best_rate]
     overall = ("有空间" if "有空间" in verdicts else "不确定" if "不确定" in verdicts else "没有空间")
     ctx.metrics = {
-        "headline": {"metric": f"已知最好策略相对调参 Continuum 的提升(%)，rate={best_rate}",
+        "headline": {"metric": f"已知最好策略相对调参 Continuum 的提升(%)，rate={best_rate}，每次 {n_tasks or len(evolve)} 个任务",
                      "value": top["known_gap_pct"], "baseline": "continuum_tuned",
                      "baseline_value": top["jct"]["continuum_tuned"], "delta_pct": -top["known_gap_pct"],
                      "verdict": f"{overall}（" + "，".join(f"{v}{verdicts.count(v)}档" for v in dict.fromkeys(verdicts)) + "）"},

@@ -7,6 +7,7 @@
   * 改了 stats 以外的状态（模块全局或实例属性在运行前后不一致）
   * 饿死：某个任务的排队等待超过 20 * max(平均等待, 1 秒)
   * 尾部：p99 完成时间比参考策略（Continuum）差 20% 以上
+  * 崩溃：模拟时间超过参考策略总时长的 COLLAPSE_FACTOR 倍仍有任务没完成（提前终止，省评估时间）
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ CALL_LIMIT_US = 1000.0
 STARVE_FACTOR = 20.0
 STARVE_FLOOR_S = 1.0
 P99_SLACK = 1.2
+COLLAPSE_FACTOR = 5.0
 DIAG_KEYS = ("jct_mean", "jct_p95", "jct_p99", "throughput_per_min", "cache_hit_rate",
              "recompute_token_share", "wait_mean", "wait_max", "wait_share", "recompute_time_share",
              "tool_time_share", "mem_util", "mem_peak", "evictions", "forced_evictions", "policy_call_mean_us")
@@ -46,11 +48,11 @@ class EvalSpec:
         return self._workloads[key]
 
 
-def run_one(lp: LoadedPolicy, spec: EvalSpec, rate, seed) -> tuple[dict | None, list[str]]:
+def run_one(lp: LoadedPolicy, spec: EvalSpec, rate, seed, time_limit=float("inf")) -> tuple[dict | None, list[str]]:
     inst = lp.new()
     before = lp.state_snapshot(inst)
     sim = Simulator(spec.workload(rate, seed), spec.calib, inst, stats_enabled=spec.stats_enabled,
-                    oracle=spec.oracle, tool_scale=spec.tool_scale)
+                    oracle=spec.oracle, tool_scale=spec.tool_scale, time_limit=time_limit)
     try:
         m = sim.run()
     except PolicyError as e:
@@ -71,7 +73,8 @@ def evaluate(lp: LoadedPolicy, spec: EvalSpec, ref: dict | None = None) -> dict:
     for rate in spec.rates:
         ms = []
         for seed in spec.seeds:
-            m, rs = run_one(lp, spec, rate, seed)
+            limit = COLLAPSE_FACTOR * ref["runs"][f"{rate}|{seed}"]["makespan"] if ref is not None else float("inf")
+            m, rs = run_one(lp, spec, rate, seed, limit)
             if m is None:
                 return {"valid": False, "score": None, "reasons": rs, "per_rate": {}, "runs": {}}
             reasons += [f"rate={rate} seed={seed}: {r}" for r in rs]

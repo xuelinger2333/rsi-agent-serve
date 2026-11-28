@@ -1,10 +1,14 @@
 title: 预先检查：有没有可进化的空间（Q1）
-rates: [0.08, 0.12, 0.16, 0.20, 0.25]   # 任务/秒；占位标定下显存在 0.12 到 0.16 之间开始吃紧
+# 每次模拟的任务数。evolve 集只有 60 个任务，循环取用到 240 个，让系统进入稳态；
+# 只用 60 个时到达窗口比单个任务还短，测到的是一次突发而不是持续负载。
+n_tasks: 240
+rates: [0.10, 0.13, 0.16, 0.20]   # 任务/秒；占位标定下 0.10 显存刚打满，0.16 明显排队
 arrival_seeds: 3
 tune_trials: 60
 random_policies: 20
 smoke:
-  rates: [0.12, 0.20]
+  n_tasks: 120
+  rates: [0.13, 0.16]
   arrival_seeds: 1
   tune_trials: 6
   random_policies: 5
