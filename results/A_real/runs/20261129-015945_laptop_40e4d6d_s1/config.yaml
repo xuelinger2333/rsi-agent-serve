@@ -1,0 +1,29 @@
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 A（真机标定）：换成真机测得的引擎模型后重做搜索（Q2 Q3）
+n_tasks: 240
+rates:
+- 0.07
+- 0.08
+- 0.09
+arrival_seeds: 2
+budget: 100
+temperature: 0.8
+parallel: 4
+llm_budget_cny: 0.6
+llm_arms:
+- oneshot
+- best_of_n
+- greedy
+reuse_samples_exp: A_offline
+reuse_samples_from:
+  0: 20261128-204658_laptop_9928b1d_s0
+  1: 20261128-204700_laptop_9928b1d_s1
+  2: 20261128-204702_laptop_9928b1d_s2
+extra_policies:
+  placeholder_tuned: policies/evolved/A_tuned_s2.py
+  placeholder_greedy: policies/evolved/A_greedy_s2.py

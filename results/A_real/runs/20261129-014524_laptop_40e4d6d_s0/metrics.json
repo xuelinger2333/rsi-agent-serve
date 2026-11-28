@@ -1,0 +1,166 @@
+{
+ "headline": {
+  "metric": "greedy 策略在 select 集上的平均完成时间(秒)",
+  "value": 681.1337121414136,
+  "baseline": "continuum_tuned",
+  "baseline_value": 612.2362435258343,
+  "delta_pct": 11.253412280658637,
+  "verdict": "greedy 没有胜过调参（+11.3%，select 集，单个种子）"
+ },
+ "arms": {
+  "continuum": {
+   "n_evals": 1,
+   "found_valid": true,
+   "evolve_jct": 276.8768990068208,
+   "evolve_vs_ref_pct": 0.0,
+   "select_jct": 686.5978240739934,
+   "select_valid": true,
+   "select_vs_ref_pct": 0.0,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 12.145896512090637
+  },
+  "continuum_tuned": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 243.5713879758615,
+   "evolve_vs_ref_pct": -12.02899597273328,
+   "select_jct": 612.2362435258343,
+   "select_valid": true,
+   "select_vs_ref_pct": -10.830442209520497,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 11,
+   "invalid_reasons": {
+    "invalid": 11
+   },
+   "select_vs_tuned_pct": 0.0
+  },
+  "random_search": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 245.5562130619393,
+   "evolve_vs_ref_pct": -11.31213404124044,
+   "select_jct": 649.0992519687394,
+   "select_valid": false,
+   "select_vs_ref_pct": -5.461504652425586,
+   "select_reasons": [
+    "tail: mean p99 2472s vs ref 1680s"
+   ],
+   "lines": 40,
+   "invalid": 93,
+   "invalid_reasons": {
+    "tail": 93,
+    "starvation": 89
+   },
+   "select_vs_tuned_pct": 6.021043156578432
+  },
+  "oneshot": {
+   "n_evals": 1,
+   "found_valid": false,
+   "invalid": 1,
+   "invalid_reasons": {
+    "policy_error": 1
+   }
+  },
+  "best_of_n": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 276.3693636715372,
+   "evolve_vs_ref_pct": -0.1833072159881044,
+   "select_jct": 667.3030898179828,
+   "select_valid": true,
+   "select_vs_ref_pct": -2.810194495159246,
+   "select_reasons": [],
+   "lines": 79,
+   "invalid": 98,
+   "invalid_reasons": {
+    "tail": 88,
+    "starvation": 88,
+    "policy_error": 8,
+    "banned_name": 2,
+    "too_long": 1
+   },
+   "select_vs_tuned_pct": 8.994378701760875
+  },
+  "greedy": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 274.4190636501963,
+   "evolve_vs_ref_pct": -0.8876996836648221,
+   "select_jct": 681.1337121414136,
+   "select_valid": true,
+   "select_vs_ref_pct": -0.7958242425176842,
+   "select_reasons": [],
+   "lines": 50,
+   "invalid": 10,
+   "invalid_reasons": {
+    "policy_error": 2,
+    "tail": 7,
+    "starvation": 3,
+    "syntax_error": 1
+   },
+   "select_vs_tuned_pct": 11.253412280658637
+  },
+  "placeholder_tuned": {
+   "n_evals": 0,
+   "found_valid": true,
+   "evolve_jct": 265.68703233970206,
+   "evolve_vs_ref_pct": -4.04145911315017,
+   "select_jct": 657.1190818092938,
+   "select_valid": true,
+   "select_vs_ref_pct": -4.29345116327119,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 7.330967213731365
+  },
+  "placeholder_greedy": {
+   "n_evals": 0,
+   "found_valid": true,
+   "evolve_jct": 240.0200145823169,
+   "evolve_vs_ref_pct": -13.311650252047913,
+   "select_jct": 589.0913469897837,
+   "select_valid": false,
+   "select_vs_ref_pct": -14.201396168960411,
+   "select_reasons": [
+    "tail: mean p99 2248s vs ref 1680s"
+   ],
+   "lines": 84,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": -3.780386538823721
+  }
+ },
+ "skipped": {},
+ "budget": 100,
+ "llm": {
+  "calls": 100,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 251176,
+  "completion_tokens": 51122,
+  "by_tag": {
+   "greedy": {
+    "calls": 100,
+    "errors": 0,
+    "prompt_tokens": 251176,
+    "completion_tokens": 51122,
+    "prompt_cache_hit_tokens": 176640,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 176640,
+  "reasoning_tokens": 0,
+  "cost_cny": 0.28255680000000005
+ },
+ "llm_cost": 0.28255680000000005,
+ "llm_model": "deepseek-flash",
+ "ref": {
+  "evolve_jct": 276.8768990068208,
+  "select_jct": 686.5978240739934
+ }
+}

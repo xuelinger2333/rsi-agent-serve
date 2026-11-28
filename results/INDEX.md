@@ -19,6 +19,17 @@
 | 2026-11-28 20:47:00 | laptop | 9928b1d | 1 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 321.1 | continuum_tuned | 313.9 | +2.3% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-204700_laptop_9928b1d_s1/summary.md) |
 | 2026-11-28 20:46:58 | laptop | 9928b1d | 0 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 406.7 | continuum_tuned | 363.8 | +11.8% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-204658_laptop_9928b1d_s0/summary.md) |
 
+## A_real — 阶段 A（真机标定）：换成真机测得的引擎模型后重做搜索（Q2 Q3）
+
+| 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 02:15:23 | laptop | f7fe13d | 0 | llm_arms=['greedy_tuned'] | cs528_3090_qwen25_7b | ok | greedy_tuned 策略在 select 集上的平均完成时间(秒) | 618.2 | continuum_tuned | 612.2 | +1.0% | greedy_tuned 没有胜过调参（+1.0%，select 集，单个种子） | [打开](A_real/runs/20261129-021523_laptop_f7fe13d_s0/summary.md) |
+| 2026-11-29 02:15:23 | laptop | f7fe13d | 1 | llm_arms=['greedy_tuned'] | cs528_3090_qwen25_7b | ok | greedy_tuned 策略在 select 集上的平均完成时间(秒) | 536.9 | continuum_tuned | 523.2 | +2.6% | greedy_tuned 没有胜过调参（+2.6%，select 集，单个种子） | [打开](A_real/runs/20261129-021523_laptop_f7fe13d_s1/summary.md) |
+| 2026-11-29 02:15:23 | laptop | f7fe13d | 2 | llm_arms=['greedy_tuned'] | cs528_3090_qwen25_7b | ok | greedy_tuned 策略在 select 集上的平均完成时间(秒) | 485.9 | continuum_tuned | 515.5 | -5.7% | greedy_tuned 胜过调参（-5.7%，select 集，单个种子） | [打开](A_real/runs/20261129-021523_laptop_f7fe13d_s2/summary.md) |
+| 2026-11-29 01:59:45 | laptop | 40e4d6d | 1 |  | cs528_3090_qwen25_7b | ok | greedy 策略在 select 集上的平均完成时间(秒) | 606.9 | continuum_tuned | 523.2 | +16.0% | greedy 没有胜过调参（+16.0%，select 集，单个种子） | [打开](A_real/runs/20261129-015945_laptop_40e4d6d_s1/summary.md) |
+| 2026-11-29 01:59:45 | laptop | 40e4d6d | 2 |  | cs528_3090_qwen25_7b | ok | greedy 策略在 select 集上的平均完成时间(秒) | 626.0 | continuum_tuned | 515.5 | +21.4% | greedy 没有胜过调参（+21.4%，select 集，单个种子） | [打开](A_real/runs/20261129-015945_laptop_40e4d6d_s2/summary.md) |
+| 2026-11-29 01:45:24 | laptop | 40e4d6d | 0 |  | cs528_3090_qwen25_7b | ok | greedy 策略在 select 集上的平均完成时间(秒) | 681.1 | continuum_tuned | 612.2 | +11.3% | greedy 没有胜过调参（+11.3%，select 集，单个种子） | [打开](A_real/runs/20261129-014524_laptop_40e4d6d_s0/summary.md) |
+
 ## B_stats — 阶段 B：负载漂移时在线统计量是否有用（Q4）
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |

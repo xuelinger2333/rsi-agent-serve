@@ -1,0 +1,169 @@
+{
+ "headline": {
+  "metric": "greedy 策略在 select 集上的平均完成时间(秒)",
+  "value": 626.0363152089815,
+  "baseline": "continuum_tuned",
+  "baseline_value": 515.4997131817371,
+  "delta_pct": 21.44261174172084,
+  "verdict": "greedy 没有胜过调参（+21.4%，select 集，单个种子）"
+ },
+ "arms": {
+  "continuum": {
+   "n_evals": 1,
+   "found_valid": true,
+   "evolve_jct": 378.23535466673343,
+   "evolve_vs_ref_pct": 0.0,
+   "select_jct": 618.5639769797672,
+   "select_valid": true,
+   "select_vs_ref_pct": 0.0,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 19.993078786000275
+  },
+  "continuum_tuned": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 324.09888916918834,
+   "evolve_vs_ref_pct": -14.312904605452658,
+   "select_jct": 515.4997131817371,
+   "select_valid": true,
+   "select_vs_ref_pct": -16.661859990822137,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 17,
+   "invalid_reasons": {
+    "invalid": 17
+   },
+   "select_vs_tuned_pct": 0.0
+  },
+  "random_search": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 348.79452927776583,
+   "evolve_vs_ref_pct": -7.783731749483913,
+   "select_jct": 560.2205683069748,
+   "select_valid": true,
+   "select_vs_ref_pct": -9.432073454659129,
+   "select_reasons": [],
+   "lines": 40,
+   "invalid": 96,
+   "invalid_reasons": {
+    "tail": 96,
+    "starvation": 92
+   },
+   "select_vs_tuned_pct": 8.67524345439772
+  },
+  "oneshot": {
+   "n_evals": 1,
+   "found_valid": true,
+   "evolve_jct": 423.1501878094729,
+   "evolve_vs_ref_pct": 11.874837343620182,
+   "select_jct": 744.1116770919149,
+   "select_valid": true,
+   "select_vs_ref_pct": 20.296639439812438,
+   "select_reasons": [],
+   "lines": 60,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 44.34764133992479
+  },
+  "best_of_n": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 369.0019076668534,
+   "evolve_vs_ref_pct": -2.4411908844469865,
+   "select_jct": 609.0438052284782,
+   "select_valid": true,
+   "select_vs_ref_pct": -1.539076329302702,
+   "select_reasons": [],
+   "lines": 81,
+   "invalid": 95,
+   "invalid_reasons": {
+    "tail": 84,
+    "starvation": 84,
+    "missing_class": 1,
+    "banned_name": 3,
+    "policy_error": 7
+   },
+   "select_vs_tuned_pct": 18.14629371360339
+  },
+  "greedy": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 375.6558825769917,
+   "evolve_vs_ref_pct": -0.6819754044448123,
+   "select_jct": 626.0363152089815,
+   "select_valid": true,
+   "select_vs_ref_pct": 1.2080138041175914,
+   "select_reasons": [],
+   "lines": 43,
+   "invalid": 8,
+   "invalid_reasons": {
+    "tail": 7,
+    "starvation": 3,
+    "policy_error": 1
+   },
+   "select_vs_tuned_pct": 21.44261174172084
+  },
+  "placeholder_tuned": {
+   "n_evals": 0,
+   "found_valid": true,
+   "evolve_jct": 368.71204373179245,
+   "evolve_vs_ref_pct": -2.517826749255647,
+   "select_jct": 605.0505428555474,
+   "select_valid": true,
+   "select_vs_ref_pct": -2.184646152561487,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 17.37165460696184
+  },
+  "placeholder_greedy": {
+   "n_evals": 0,
+   "found_valid": true,
+   "evolve_jct": 317.2177487681425,
+   "evolve_vs_ref_pct": -16.13217938136802,
+   "select_jct": 460.71277852695584,
+   "select_valid": false,
+   "select_vs_ref_pct": -25.518976908992318,
+   "select_reasons": [
+    "tail: mean p99 1923s vs ref 1455s"
+   ],
+   "lines": 84,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": -10.627927281788097
+  }
+ },
+ "skipped": {},
+ "budget": 100,
+ "llm": {
+  "calls": 100,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 253192,
+  "completion_tokens": 53814,
+  "by_tag": {
+   "greedy": {
+    "calls": 100,
+    "errors": 0,
+    "prompt_tokens": 253192,
+    "completion_tokens": 53814,
+    "prompt_cache_hit_tokens": 176128,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 176128,
+  "reasoning_tokens": 0,
+  "cost_cny": 0.29584256
+ },
+ "llm_cost": 0.29584256,
+ "llm_model": "deepseek-flash",
+ "ref": {
+  "evolve_jct": 378.23535466673343,
+  "select_jct": 618.5639769797672
+ }
+}

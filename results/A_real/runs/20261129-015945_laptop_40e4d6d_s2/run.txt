@@ -1,0 +1,7 @@
+[    0.2s] run 20261129-015945_laptop_40e4d6d_s2 -> results\A_real\runs\20261129-015945_laptop_40e4d6d_s2
+[    4.2s] continuum_tuned: 100 trials
+[  101.0s] random_search: 100 samples
+[  382.1s] oneshot: re-scoring 1 candidates from 20261128-204702_laptop_9928b1d_s2
+[  383.0s] best_of_n: re-scoring 100 candidates from 20261128-204702_laptop_9928b1d_s2
+[  692.3s] greedy: 100 small-step iterations
+[  923.3s] done

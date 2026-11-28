@@ -10,7 +10,7 @@ agent-serving 的调度策略代码（KV cache 保留与排队优先级），看
 |---|---|---|
 | Q1 | 这个场景有没有可进化的空间 | `P0_headroom` |
 | Q2 | 收益来自大模型先验、迭代搜索还是调参 | `A_offline` |
-| Q3 | 进化出的策略能否泛化（evolve→select→test，模拟器→真机） | `A_offline`、`F_fidelity`、`T_final_test` |
+| Q3 | 进化出的策略能否泛化（evolve→select→test，模拟器→真机） | `A_offline`、`A_real`、`F_fidelity`、`T_final_test` |
 | Q4 | 负载漂移时自适应是否有用 | `B_stats`、`C_online` |
 | Q5 | 改进搜索过程本身是否有用 | `D_meta` |
 | Q6 | 代价与失败模式（花费、无效候选、钻模拟器漏洞、平台期、可读性） | 各实验都记录 |
@@ -24,9 +24,19 @@ agent-serving 的调度策略代码（KV cache 保留与排队优先级），看
 ./run.sh report                    # 重新生成 results/INDEX.md
 ```
 
-迁移到 GPU 机器：`git clone` → 填 `.env` → `./run.sh setup --gpu`。模型、数据集和 vLLM
-环境都放在仓库外的 `$RSI_CACHE`。GPU 只在标定、录 trace、真机对照时需要；标定文件和 trace
-（只有数字，很小）提交进 git 之后，进化实验在任何机器上都能跑。
+迁移到 GPU 机器：`git clone` → 填 `.env` → `./run.sh setup`。GPU 只在标定和真机对照时需要；
+标定文件（只有数字，很小）提交进 git 之后，搜索实验在任何机器上都能跑。
+
+```bash
+# .env 里填 RSI_VLLM_BIN（已装好的 vllm 可执行文件）和 RSI_MODEL_PATH（本地权重目录）
+scripts/serve_vllm.sh start                  # 在 tmux 里启动本地 vLLM，只监听 127.0.0.1
+./run.sh calibrate --name <机器>_<显卡>_<模型>   # 约 3 分钟，写 calibration/<name>.yaml 和原始测量
+./run.sh exp F_fidelity --seed 0             # 同一份负载在模拟器和真机上各跑一遍；中断后可 --resume
+scripts/serve_vllm.sh stop
+```
+
+真机部分的代码在 `rsi/real/`：`client.py`（只用标准库的 vLLM 客户端）、`calibrate.py`（测量与拟合）、
+`runner.py`（真机回放，策略钩子和显存记账沿用模拟器的代码）。
 
 ## 结果怎么看
 
@@ -42,7 +52,8 @@ agent-serving 的调度策略代码（KV cache 保留与排队优先级），看
 ```
 rsi/                  代码
   policies/           策略接口（base.py）、带硬约束检查的加载器
-  sim/                离散事件模拟器、标定参数
+  sim/                离散事件模拟器（fluid / step 两种引擎模型）、标定参数
+  real/               真机：vLLM 客户端、标定、回放
   traces/             trace 格式、合成生成器
   eval/               评分函数
   baselines/          基线的拟合、调参、随机抽样

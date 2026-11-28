@@ -1,0 +1,5 @@
+[    0.1s] run 20261129-021523_laptop_f7fe13d_s1 -> results\A_real\runs\20261129-021523_laptop_f7fe13d_s1
+[    3.6s] continuum_tuned: 100 trials
+[   73.8s] random_search: 100 samples
+[  284.8s] greedy_tuned: 100 small-step iterations from the tuned policy
+[  469.1s] done
