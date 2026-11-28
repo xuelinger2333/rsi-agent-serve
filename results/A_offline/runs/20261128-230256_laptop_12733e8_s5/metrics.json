@@ -1,0 +1,106 @@
+{
+ "headline": {
+  "metric": "greedy 策略在 select 集上的平均完成时间(秒)",
+  "value": 452.26133911984897,
+  "baseline": "continuum_tuned",
+  "baseline_value": 414.73386428501044,
+  "delta_pct": 9.048567784435658,
+  "verdict": "greedy 没有胜过调参（+9.0%，select 集，单个种子）"
+ },
+ "arms": {
+  "continuum": {
+   "n_evals": 1,
+   "found_valid": true,
+   "evolve_jct": 210.5834171234276,
+   "evolve_vs_ref_pct": 0.0,
+   "select_jct": 456.2612701308902,
+   "select_valid": true,
+   "select_vs_ref_pct": 0.0,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 0,
+   "invalid_reasons": {},
+   "select_vs_tuned_pct": 10.013025079944171
+  },
+  "continuum_tuned": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 199.2497230720563,
+   "evolve_vs_ref_pct": -5.382044895172533,
+   "select_jct": 414.73386428501044,
+   "select_valid": true,
+   "select_vs_ref_pct": -9.101672345313583,
+   "select_reasons": [],
+   "lines": 28,
+   "invalid": 14,
+   "invalid_reasons": {
+    "invalid": 14
+   },
+   "select_vs_tuned_pct": 0.0
+  },
+  "random_search": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 201.35354869180253,
+   "evolve_vs_ref_pct": -4.38299869842802,
+   "select_jct": 396.3492870230921,
+   "select_valid": false,
+   "select_vs_ref_pct": -13.131069198709511,
+   "select_reasons": [
+    "tail: mean p99 1349s vs ref 1063s"
+   ],
+   "lines": 40,
+   "invalid": 98,
+   "invalid_reasons": {
+    "tail": 97,
+    "starvation": 98
+   },
+   "select_vs_tuned_pct": -4.432861370896934
+  },
+  "greedy": {
+   "n_evals": 100,
+   "found_valid": true,
+   "evolve_jct": 206.15963447539062,
+   "evolve_vs_ref_pct": -2.1007269748330226,
+   "select_jct": 452.26133911984897,
+   "select_valid": true,
+   "select_vs_ref_pct": -0.8766755525608683,
+   "select_reasons": [],
+   "lines": 55,
+   "invalid": 10,
+   "invalid_reasons": {
+    "tail": 8,
+    "starvation": 10
+   },
+   "select_vs_tuned_pct": 9.048567784435658
+  }
+ },
+ "skipped": {},
+ "budget": 100,
+ "llm": {
+  "calls": 100,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 262440,
+  "completion_tokens": 67047,
+  "by_tag": {
+   "greedy": {
+    "calls": 100,
+    "errors": 0,
+    "prompt_tokens": 262440,
+    "completion_tokens": 67047,
+    "prompt_cache_hit_tokens": 172032,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 172032,
+  "reasoning_tokens": 0,
+  "cost_cny": 0.3620366399999999
+ },
+ "llm_cost": 0.3620366399999999,
+ "llm_model": "deepseek-flash",
+ "ref": {
+  "evolve_jct": 210.5834171234276,
+  "select_jct": 456.2612701308902
+ }
+}

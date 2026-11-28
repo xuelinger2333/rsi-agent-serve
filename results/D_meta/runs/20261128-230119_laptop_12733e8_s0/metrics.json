@@ -1,0 +1,32 @@
+{
+ "headline": {
+  "metric": "元诊断回复数",
+  "value": 5,
+  "baseline": "",
+  "baseline_value": null,
+  "delta_pct": null,
+  "verdict": "回复待人工判定，见 results/D_meta/README.md"
+ },
+ "source_run": "20261128-204700_laptop_9928b1d_s1",
+ "llm": {
+  "calls": 5,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 32500,
+  "completion_tokens": 4483,
+  "by_tag": {
+   "meta": {
+    "calls": 5,
+    "errors": 0,
+    "prompt_tokens": 32500,
+    "completion_tokens": 4483,
+    "prompt_cache_hit_tokens": 25088,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 25088,
+  "reasoning_tokens": 0,
+  "cost_cny": 0.02584576
+ },
+ "llm_model": "deepseek-flash"
+}

@@ -1,0 +1,26 @@
+{
+ "exp_id": "D_meta",
+ "run_id": "20261128-230119_laptop_12733e8_s0",
+ "title": "阶段 D（最小版）：大模型能否自己诊断失败的搜索并提出改法（Q5）",
+ "status": "ok",
+ "started": "2026-11-28T23:01:19",
+ "seed": 0,
+ "smoke": false,
+ "overrides": {},
+ "git_sha": "12733e8",
+ "git_dirty": false,
+ "machine": "laptop",
+ "scoring_version": 2,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.12",
+ "command": "exp D_meta --seed 0",
+ "calibration": {
+  "file": "calibration/placeholder_3090_7b.yaml",
+  "name": "placeholder_3090_7b",
+  "sha": "e2030ef14109",
+  "placeholder": true
+ },
+ "traces": {},
+ "finished": "2026-11-28T23:02:17",
+ "duration_s": 57.5
+}

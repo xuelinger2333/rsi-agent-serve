@@ -1,0 +1,37 @@
+{
+ "exp_id": "B_stats",
+ "run_id": "20261128-230305_laptop_12733e8_s2",
+ "title": "阶段 B：负载漂移时在线统计量是否有用（Q4）",
+ "status": "ok",
+ "started": "2026-11-28T23:03:05",
+ "seed": 2,
+ "smoke": false,
+ "overrides": {},
+ "git_sha": "12733e8",
+ "git_dirty": false,
+ "machine": "laptop",
+ "scoring_version": 2,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.12",
+ "command": "exp B_stats --seed 2",
+ "calibration": {
+  "file": "calibration/placeholder_3090_7b.yaml",
+  "name": "placeholder_3090_7b",
+  "sha": "e2030ef14109",
+  "placeholder": true
+ },
+ "traces": {
+  "evolve": {
+   "file": "traces/synthetic/evolve.jsonl",
+   "sha": "e48c77981499",
+   "n_tasks": 60
+  },
+  "drift": {
+   "file": "traces/synthetic/drift.jsonl",
+   "sha": "ce859c41f75d",
+   "n_tasks": 60
+  }
+ },
+ "finished": "2026-11-28T23:05:47",
+ "duration_s": 162.3
+}

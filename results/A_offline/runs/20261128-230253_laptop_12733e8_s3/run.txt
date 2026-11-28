@@ -1,0 +1,5 @@
+[    0.2s] run 20261128-230253_laptop_12733e8_s3 -> results\A_offline\runs\20261128-230253_laptop_12733e8_s3
+[    4.2s] continuum_tuned: 100 trials
+[  103.7s] random_search: 100 samples
+[  349.7s] greedy: 100 small-step iterations
+[  551.1s] done

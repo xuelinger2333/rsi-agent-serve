@@ -1,0 +1,7 @@
+[    0.1s] run 20261128-230119_laptop_12733e8_s0 -> results\D_meta\runs\20261128-230119_laptop_12733e8_s0
+[   12.5s] meta sample 1/5
+[   22.3s] meta sample 2/5
+[   33.0s] meta sample 3/5
+[   41.2s] meta sample 4/5
+[   49.4s] meta sample 5/5
+[   57.5s] done

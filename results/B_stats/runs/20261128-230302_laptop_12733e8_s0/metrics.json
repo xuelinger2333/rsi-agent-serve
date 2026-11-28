@@ -1,0 +1,121 @@
+{
+ "headline": {
+  "metric": "工具变慢后，在线版本的漂移后完成时间(秒)",
+  "value": 550.8126680298469,
+  "baseline": "continuum（固定）",
+  "baseline_value": 547.2653640151646,
+  "delta_pct": 0.6481871954505891,
+  "verdict": "在线统计在 0/3 个漂移场景里改善 ≥5%"
+ },
+ "scenarios": {
+  "no_drift": {
+   "continuum": {
+    "pre_jct": 213.54983263757234,
+    "post_jct": 228.93335474047683
+   },
+   "continuum_online": {
+    "pre_jct": 225.01013230524612,
+    "post_jct": 225.1230686020629
+   },
+   "oracle": {
+    "pre_jct": 211.14803112102615,
+    "post_jct": 167.8708686089443
+   },
+   "tuned": {
+    "pre_jct": 195.3476882413755,
+    "post_jct": 181.8733891952201
+   },
+   "greedy": {
+    "pre_jct": 190.33025039933676,
+    "post_jct": 162.02482883185766
+   },
+   "online_vs_static_pct": -1.6643647854343246,
+   "oracle_vs_static_pct": -26.672603562182584,
+   "tuned_vs_static_pct": -20.556185706798725,
+   "greedy_vs_static_pct": -29.226202527136312
+  },
+  "tool_slow": {
+   "continuum": {
+    "pre_jct": 250.6826660569715,
+    "post_jct": 547.2653640151646
+   },
+   "continuum_online": {
+    "pre_jct": 264.58117042904234,
+    "post_jct": 550.8126680298469
+   },
+   "oracle": {
+    "pre_jct": 255.12840648185772,
+    "post_jct": 539.7088728204827
+   },
+   "tuned": {
+    "pre_jct": 233.68254671921565,
+    "post_jct": 544.918418287391
+   },
+   "greedy": {
+    "pre_jct": 230.89318265201257,
+    "post_jct": 538.8508250503959
+   },
+   "online_vs_static_pct": 0.6481871954505891,
+   "oracle_vs_static_pct": -1.380772782556805,
+   "tuned_vs_static_pct": -0.4288496736856384,
+   "greedy_vs_static_pct": -1.537561029448864
+  },
+  "workload_switch": {
+   "continuum": {
+    "pre_jct": 205.28760022164806,
+    "post_jct": 22.678219075939204
+   },
+   "continuum_online": {
+    "pre_jct": 217.59583204707462,
+    "post_jct": 23.502327056150666
+   },
+   "oracle": {
+    "pre_jct": 197.20632172274588,
+    "post_jct": 19.833645588323453
+   },
+   "tuned": {
+    "pre_jct": 190.5083203676811,
+    "post_jct": 21.744414792629357
+   },
+   "greedy": {
+    "pre_jct": 188.17780097897275,
+    "post_jct": 19.89381800269732
+   },
+   "online_vs_static_pct": 3.6339184194838836,
+   "oracle_vs_static_pct": -12.543196086476405,
+   "tuned_vs_static_pct": -4.117626168893396,
+   "greedy_vs_static_pct": -12.277864782583547
+  },
+  "burst": {
+   "continuum": {
+    "pre_jct": 226.52218354273558,
+    "post_jct": 484.4691455799801
+   },
+   "continuum_online": {
+    "pre_jct": 237.1224568480784,
+    "post_jct": 509.7509936399501
+   },
+   "oracle": {
+    "pre_jct": 272.1212749351097,
+    "post_jct": 357.9472328264105
+   },
+   "tuned": {
+    "pre_jct": 202.9455826345244,
+    "post_jct": 459.2369977162426
+   },
+   "greedy": {
+    "pre_jct": 236.15417001383383,
+    "post_jct": 360.15513047370814
+   },
+   "online_vs_static_pct": 5.218464022038782,
+   "oracle_vs_static_pct": -26.115576999667212,
+   "tuned_vs_static_pct": -5.2082053302963,
+   "greedy_vs_static_pct": -25.659841548309537
+  }
+ },
+ "arrival_seeds": [
+  0,
+  1,
+  2
+ ]
+}

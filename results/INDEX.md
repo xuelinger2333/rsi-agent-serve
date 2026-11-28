@@ -6,6 +6,12 @@
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 23:03:00 | laptop | 12733e8 | 8 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 394.1 | continuum_tuned | 373.5 | +5.5% | greedy 没有胜过调参（+5.5%，select 集，单个种子） | [打开](A_offline/runs/20261128-230300_laptop_12733e8_s8/summary.md) |
+| 2026-11-28 23:02:59 | laptop | 12733e8 | 7 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 360.5 | continuum_tuned | 335.3 | +7.5% | greedy 没有胜过调参（+7.5%，select 集，单个种子） | [打开](A_offline/runs/20261128-230259_laptop_12733e8_s7/summary.md) |
+| 2026-11-28 23:02:57 | laptop | 12733e8 | 6 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 352.6 | continuum_tuned | 332.7 | +6.0% | greedy 没有胜过调参（+6.0%，select 集，单个种子） | [打开](A_offline/runs/20261128-230257_laptop_12733e8_s6/summary.md) |
+| 2026-11-28 23:02:56 | laptop | 12733e8 | 5 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 452.3 | continuum_tuned | 414.7 | +9.0% | greedy 没有胜过调参（+9.0%，select 集，单个种子） | [打开](A_offline/runs/20261128-230256_laptop_12733e8_s5/summary.md) |
+| 2026-11-28 23:02:54 | laptop | 12733e8 | 4 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 356.5 | continuum_tuned | 335.2 | +6.3% | greedy 没有胜过调参（+6.3%，select 集，单个种子） | [打开](A_offline/runs/20261128-230254_laptop_12733e8_s4/summary.md) |
+| 2026-11-28 23:02:53 | laptop | 12733e8 | 3 | llm_arms=['greedy'] | placeholder_3090_7b（占位） | ok | greedy 策略在 select 集上的平均完成时间(秒) | 385.2 | continuum_tuned | 347.8 | +10.8% | greedy 没有胜过调参（+10.8%，select 集，单个种子） | [打开](A_offline/runs/20261128-230253_laptop_12733e8_s3/summary.md) |
 | 2026-11-28 22:17:19 | laptop | 4b519f9 | 2 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 346.1 | continuum_tuned | 316.6 | +9.3% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-221719_laptop_4b519f9_s2/summary.md) |
 | 2026-11-28 22:17:17 | laptop | 4b519f9 | 1 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 335.1 | continuum_tuned | 297.5 | +12.7% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-221717_laptop_4b519f9_s1/summary.md) |
 | 2026-11-28 22:00:44 | laptop | 4b519f9 | 0 |  | placeholder_3090_7b（占位） | ok | 进化策略在 select 集上的平均完成时间(秒) | 406.7 | continuum_tuned | 365.8 | +11.2% | 进化没有胜过调参（select 集，单个种子） | [打开](A_offline/runs/20261128-220044_laptop_4b519f9_s0/summary.md) |
@@ -17,13 +23,24 @@
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 23:03:05 | laptop | 12733e8 | 2 |  | placeholder_3090_7b（占位） | ok | 工具变慢后，在线版本的漂移后完成时间(秒) | 553.1 | continuum（固定） | 531.4 | +4.1% | 在线统计在 0/3 个漂移场景里改善 ≥5% | [打开](B_stats/runs/20261128-230305_laptop_12733e8_s2/summary.md) |
+| 2026-11-28 23:03:03 | laptop | 12733e8 | 1 |  | placeholder_3090_7b（占位） | ok | 工具变慢后，在线版本的漂移后完成时间(秒) | 576.0 | continuum（固定） | 549.5 | +4.8% | 在线统计在 0/3 个漂移场景里改善 ≥5% | [打开](B_stats/runs/20261128-230303_laptop_12733e8_s1/summary.md) |
+| 2026-11-28 23:03:02 | laptop | 12733e8 | 0 |  | placeholder_3090_7b（占位） | ok | 工具变慢后，在线版本的漂移后完成时间(秒) | 550.8 | continuum（固定） | 547.3 | +0.6% | 在线统计在 0/3 个漂移场景里改善 ≥5% | [打开](B_stats/runs/20261128-230302_laptop_12733e8_s0/summary.md) |
 | 2026-11-28 21:45:37 | laptop | 25294ab* | 0 |  | placeholder_3090_7b（占位） | ok | 工具变慢后，在线版本的漂移后完成时间(秒) | 550.8 | continuum（固定） | 547.3 | +0.6% | 在线统计在 0/3 个漂移场景里改善 ≥5%；仅人写策略 | [打开](B_stats/runs/20261128-214537_laptop_25294ab-dirty_s0/summary.md) |
 | 2026-11-28 17:49:11 | laptop | 7698087 | 0 |  | placeholder_3090_7b（占位） | ok | 工具变慢后，在线版本的漂移后完成时间(秒) | 550.8 | continuum（固定） | 547.3 | +0.6% | 在线统计在 0/3 个漂移场景里改善 ≥5%；仅人写策略 | [打开](B_stats/runs/20261128-174911_laptop_7698087_s0/summary.md) |
+
+## D_meta — 阶段 D（最小版）：大模型能否自己诊断失败的搜索并提出改法（Q5）
+
+| 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 23:01:19 | laptop | 12733e8 | 0 |  | placeholder_3090_7b（占位） | ok | 元诊断回复数 | 5 |  |  |  | 回复待人工判定，见 results/D_meta/README.md | [打开](D_meta/runs/20261128-230119_laptop_12733e8_s0/summary.md) |
 
 ## P0_headroom — 预先检查：有没有可进化的空间（Q1）
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-28 23:03:08 | laptop | 12733e8 | 2 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 3.63 | continuum_tuned | 311.7 | -3.6% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-230308_laptop_12733e8_s2/summary.md) |
+| 2026-11-28 23:03:07 | laptop | 12733e8 | 1 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 1.73 | continuum_tuned | 221.5 | -1.7% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-230307_laptop_12733e8_s1/summary.md) |
 | 2026-11-28 21:37:16 | laptop | 25294ab | 0 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 4.83 | continuum_tuned | 264.0 | -4.8% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-213716_laptop_25294ab_s0/summary.md) |
 | 2026-11-28 17:44:54 | laptop | 5fbd3bc | 0 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 4.83 | continuum_tuned | 264.0 | -4.8% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-174454_laptop_5fbd3bc_s0/summary.md) |
 | 2026-11-28 17:32:17 | laptop | 296a1a4 | 0 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.25 | 0.84 | continuum_tuned | 189.2 | -0.8% | 不确定（没有空间3档，不确定2档） | [打开](P0_headroom/runs/20261128-173217_laptop_296a1a4_s0/summary.md) |

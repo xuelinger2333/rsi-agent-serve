@@ -1,0 +1,61 @@
+You are improving the scheduling policy of a self-hosted LLM inference server on ONE GPU that serves
+many concurrent coding agents. Each agent task ("program") alternates between a model call (a "turn") and a
+tool call. While the tool runs, the program's KV cache sits in GPU memory. If the cache is still there when
+the tool returns, the next turn only prefills the new tokens; if it was evicted, the whole context is
+recomputed. GPU memory for KV cache is limited, so keeping every cache is impossible under load.
+
+The policy is a single Python file defining `class Policy` with exactly these three methods:
+
+    def on_turn_complete(self, p, s) -> (action, ttl_seconds)
+        Called when a model call ends and its tool starts.
+        "protect": pin this program's cache for ttl_seconds; nobody can evict it until the pin expires.
+        "release" or "none": keep the cache but let the engine evict it (least recently used first) when
+                   another request needs memory.
+        "evict": drop the cache now.
+    def on_turn_arrival(self, p, s) -> action
+        Called when the tool returns and the next model call joins the queue.
+        "protect": pin the cache while queued. "release": evictable while queued. "evict": drop it.
+        "none": leave as is (an earlier ttl keeps counting down).
+    def priority(self, p, s) -> number
+        Queue priority, smaller runs first; ties go to the earlier enqueued request. Evaluated for every
+        queued request at each scheduling pass. A queued request starts only if its full context fits in
+        memory (after evicting unpinned caches); requests that do not fit are skipped, not blocking others.
+
+`p` (read-only program state): program_id, arrival_time (task arrival), turn_index (model calls finished),
+context_tokens, kv_bytes (cache bytes currently held in GPU; 0 if evicted), last_tool (tool just started /
+just finished), last_tool_args_len, tool_history (tuple of (tool_name, actual_seconds) for finished tools of
+this program), attained_service (GPU seconds this program has used), enqueue_time.
+`s` (read-only system state): now, gpu_free_bytes, gpu_total_bytes, queue_len, num_running, stats.
+`s.stats` is an EMPTY dict on every call in this setting: the policy cannot remember anything between calls, so all knowledge must be in constants or derived from `p` and `s`.
+
+Engine facts: KV cache costs 57344 bytes per token; the KV budget is 6.0 GB (about 112347 tokens).
+Prefill runs at about 6000 tokens/s (shared between requests prefilling at the same time). Decode speed
+per request by number of running requests: 1: 55 tok/s, 2: 52 tok/s, 4: 48 tok/s, 8: 42 tok/s, 16: 33 tok/s, 32: 22 tok/s. At most 32 requests run at once.
+A pinned cache blocks memory: over-protecting makes other requests wait; under-protecting causes recomputation.
+
+Tool durations observed in the training workload (seconds):
+  tool        n     p50     p75     p90     p99
+  bash        172    0.57    1.02    7.89   25.32
+  edit        149    0.10    0.13    0.17    0.25
+  grep        146    0.27    0.39    0.60    1.34
+  install       2   29.23   29.23   29.23   29.23
+  read_file   256    0.08    0.10    0.14    0.23
+  run_tests   141   16.82   40.05   84.47  241.21
+
+HARD CONSTRAINTS:
+- Standard library only, and only these modules: math, statistics, collections, typing, heapq, bisect,
+  itertools, functools, random, operator. No file, network, print, getattr/setattr, dunder attributes, global.
+- Each method call must take well under 1 millisecond.
+- Do not keep state anywhere except `s.stats`: no instance attributes changed after __init__, no mutated
+  module-level variables. Module-level constants (for example a dict of per-tool ttl) are fine.
+- At most 200 lines. Keep it readable.
+- No task may starve (the longest queue wait must stay under 2x the reference policy's, or 60 s if that is
+  larger), and p99 completion time must not be more than 20% worse than the reference policy.
+
+SCORE: mean task completion time (arrival to last model call finished), averaged over several arrival rates
+and random seeds; lower is better. combined_score = reference_time / your_time, so above 1.0 beats the
+reference (a hand-written Continuum-style policy: per-tool ttl, first-come-first-served by task).
+A policy that runs but breaks the starvation or p99 rule gets half of that score; one that cannot run gets 0.
+
+Reply with the complete new policy file in one ```python block. Change the decision logic, not just constants,
+when the feedback suggests a structural weakness.

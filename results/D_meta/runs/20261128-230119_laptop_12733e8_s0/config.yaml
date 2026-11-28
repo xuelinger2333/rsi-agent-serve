@@ -1,0 +1,12 @@
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 D（最小版）：大模型能否自己诊断失败的搜索并提出改法（Q5）
+source_run: 20261128-204700_laptop_9928b1d_s1
+n_candidate_examples: 3
+n_samples: 5
+temperature: 0.8
+llm_budget_cny: 0.5

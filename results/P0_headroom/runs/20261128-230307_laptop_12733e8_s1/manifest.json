@@ -1,0 +1,32 @@
+{
+ "exp_id": "P0_headroom",
+ "run_id": "20261128-230307_laptop_12733e8_s1",
+ "title": "预先检查：有没有可进化的空间（Q1）",
+ "status": "ok",
+ "started": "2026-11-28T23:03:07",
+ "seed": 1,
+ "smoke": false,
+ "overrides": {},
+ "git_sha": "12733e8",
+ "git_dirty": false,
+ "machine": "laptop",
+ "scoring_version": 2,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.12",
+ "command": "exp P0_headroom --seed 1",
+ "calibration": {
+  "file": "calibration/placeholder_3090_7b.yaml",
+  "name": "placeholder_3090_7b",
+  "sha": "e2030ef14109",
+  "placeholder": true
+ },
+ "traces": {
+  "evolve": {
+   "file": "traces/synthetic/evolve.jsonl",
+   "sha": "e48c77981499",
+   "n_tasks": 60
+  }
+ },
+ "finished": "2026-11-28T23:09:02",
+ "duration_s": 355.1
+}

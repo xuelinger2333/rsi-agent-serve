@@ -1,0 +1,41 @@
+{
+ "exp_id": "A_offline",
+ "run_id": "20261128-230259_laptop_12733e8_s7",
+ "title": "阶段 A：离线进化是否优于调参，收益来自哪里（Q2 Q3 Q6）",
+ "status": "ok",
+ "started": "2026-11-28T23:02:59",
+ "seed": 7,
+ "smoke": false,
+ "overrides": {
+  "llm_arms": [
+   "greedy"
+  ]
+ },
+ "git_sha": "12733e8",
+ "git_dirty": false,
+ "machine": "laptop",
+ "scoring_version": 2,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.12",
+ "command": "exp A_offline --seed 7 --set llm_arms=[greedy]",
+ "calibration": {
+  "file": "calibration/placeholder_3090_7b.yaml",
+  "name": "placeholder_3090_7b",
+  "sha": "e2030ef14109",
+  "placeholder": true
+ },
+ "traces": {
+  "evolve": {
+   "file": "traces/synthetic/evolve.jsonl",
+   "sha": "e48c77981499",
+   "n_tasks": 60
+  },
+  "select": {
+   "file": "traces/synthetic/select.jsonl",
+   "sha": "c158051de5c5",
+   "n_tasks": 30
+  }
+ },
+ "finished": "2026-11-28T23:11:21",
+ "duration_s": 502.4
+}

@@ -1,0 +1,29 @@
+{
+ "traces": "D:\\DevProjects\\rsi-agent-serve\\traces\\synthetic\\evolve.jsonl",
+ "calibration": "D:\\DevProjects\\rsi-agent-serve\\calibration\\placeholder_3090_7b.yaml",
+ "rates": [
+  0.1,
+  0.13,
+  0.16
+ ],
+ "seeds": [
+  8000,
+  8001
+ ],
+ "n_tasks": 240,
+ "stats_enabled": false,
+ "ref_params": {
+  "ttl_by_tool": {
+   "bash": 7.892,
+   "edit": 0.165,
+   "grep": 0.601,
+   "install": 29.226,
+   "read_file": 0.144,
+   "run_tests": 84.468
+  },
+  "default_ttl": 5.0,
+  "max_ttl": 60.0,
+  "protect_on_arrival": true
+ },
+ "evals_log": "D:\\DevProjects\\rsi-agent-serve\\results\\A_offline\\runs\\20261128-230300_laptop_12733e8_s8\\archive\\evals.jsonl"
+}
