@@ -36,15 +36,15 @@ def write_index() -> str:
     for exp_id in sorted(by):
         rs = sorted(by[exp_id], key=lambda r: r["man"]["started"], reverse=True)
         out += [f"## {exp_id} — {rs[0]['man'].get('title', '')}", "",
-                "| 开始时间 | 机器 | 提交 | 种子 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |",
-                "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                "| 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |",
+                "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in rs:
             m, h = r["man"], r["head"]
             cal = m["calibration"]["name"] + ("（占位）" if m["calibration"].get("placeholder") else "")
             delta = h.get("delta_pct")
             out.append("| " + " | ".join([
                 m["started"].replace("T", " "), m["machine"],
-                m["git_sha"] + ("*" if m.get("git_dirty") else ""), str(m["seed"]), cal, m["status"],
+                m["git_sha"] + ("*" if m.get("git_dirty") else ""), str(m["seed"]), " ".join(f"{k}={v}" for k, v in (m.get("overrides") or {}).items()), cal, m["status"],
                 _fmt(h.get("metric")), _fmt(h.get("value")), _fmt(h.get("baseline")),
                 _fmt(h.get("baseline_value")), f"{delta:+.1f}%" if isinstance(delta, (int, float)) else "",
                 _fmt(h.get("verdict")), f"[打开]({r['rel']}/summary.md)"]) + " |")

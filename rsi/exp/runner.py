@@ -51,19 +51,20 @@ def machine_name() -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "unknown"
 
 
-def load_config(exp_id: str, smoke: bool) -> dict:
+def load_config(exp_id: str, smoke: bool, overrides: dict | None = None) -> dict:
     cfg = yaml.safe_load((EXPERIMENTS_DIR / "_common.yaml").read_text(encoding="utf-8")) or {}
     cfg.update(yaml.safe_load((EXPERIMENTS_DIR / f"{exp_id}.yaml").read_text(encoding="utf-8")) or {})
     over = cfg.pop("smoke", None) or {}
     if smoke:
         cfg.update(over)
+    cfg.update(overrides or {})
     return cfg
 
 
 class RunContext:
-    def __init__(self, exp_id: str, seed: int, smoke: bool, unseal: bool = False):
+    def __init__(self, exp_id: str, seed: int, smoke: bool, unseal: bool = False, overrides: dict | None = None):
         self.exp_id, self.seed, self.smoke, self.unseal = exp_id, seed, smoke, unseal
-        self.cfg = load_config(exp_id, smoke)
+        self.cfg = load_config(exp_id, smoke, overrides)
         sha = _git("rev-parse", "--short=7", "HEAD") or "nogit"
         dirty = bool(_git("status", "--porcelain", "--untracked-files=no"))
         self.run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{machine_name()}_{sha}{'-dirty' if dirty else ''}_s{seed}"
@@ -77,7 +78,7 @@ class RunContext:
         self.manifest = {
             "exp_id": exp_id, "run_id": self.run_id, "title": self.cfg.get("title", ""),
             "status": "running", "started": datetime.now().isoformat(timespec="seconds"),
-            "seed": seed, "smoke": smoke, "git_sha": sha, "git_dirty": dirty, "machine": machine_name(),
+            "seed": seed, "smoke": smoke, "overrides": overrides or {}, "git_sha": sha, "git_dirty": dirty, "machine": machine_name(),
             "platform": platform.platform(), "python": sys.version.split()[0],
             "command": " ".join(sys.argv[1:]),
             "calibration": {"file": self.cfg["calibration"], "name": self.calib.name,
@@ -124,12 +125,13 @@ class RunContext:
         self.save_json("metrics.json", self.metrics)
 
 
-def run_experiment(exp_id: str, seed: int = 0, smoke: bool = False, unseal: bool = False) -> Path:
+def run_experiment(exp_id: str, seed: int = 0, smoke: bool = False, unseal: bool = False,
+                   overrides: dict | None = None) -> Path:
     import rsi.exp.experiments  # noqa: F401  注册所有实验
 
     if exp_id not in EXPERIMENTS:
         raise SystemExit(f"未知实验 {exp_id}；可选：{', '.join(sorted(EXPERIMENTS))}")
-    ctx = RunContext(exp_id, seed, smoke, unseal)
+    ctx = RunContext(exp_id, seed, smoke, unseal, overrides)
     ctx.log(f"run {ctx.run_id} -> {ctx.dir.relative_to(ROOT)}")
     try:
         EXPERIMENTS[exp_id](ctx)

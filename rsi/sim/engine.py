@@ -102,6 +102,7 @@ class Simulator:
         self.call_times: list[float] = []
         # 统计
         self.mem_integral = 0.0
+        self.mem_peak = 0
         self.evictions = self.forced_evictions = self.policy_evictions = 0
         self.turns_after_first = self.hits = 0
         self.prefill_tokens = self.recomputed_tokens = 0
@@ -294,6 +295,8 @@ class Simulator:
                         best, who = d, p
             t_int = self.now + best
             dt = (t_ext if t_ext <= t_int else t_int) - self.now
+            if self.used > self.mem_peak:
+                self.mem_peak = self.used
             if dt > 0:
                 self.mem_integral += self.used * dt
                 for p in running:
@@ -352,6 +355,7 @@ class Simulator:
             "recompute_time_share": self.recompute_time / total_jct,
             "tool_time_share": self.tool_time / total_jct,
             "mem_util": self.mem_integral / (self.budget * makespan) if makespan > 0 else 0.0,
+            "mem_peak": self.mem_peak / self.budget,
             "evictions": self.evictions,
             "forced_evictions": self.forced_evictions,
             "policy_evictions": self.policy_evictions,

@@ -46,7 +46,13 @@ def cmd_check(a) -> None:
 def cmd_exp(a) -> None:
     from rsi.exp.runner import run_experiment
 
-    run_experiment(a.id, seed=a.seed, smoke=a.smoke, unseal=a.unseal)
+    import yaml
+
+    over = {}
+    for item in a.set or []:
+        k, v = item.split("=", 1)
+        over[k] = yaml.safe_load(v)
+    run_experiment(a.id, seed=a.seed, smoke=a.smoke, unseal=a.unseal, overrides=over)
 
 
 def cmd_report(a) -> None:
@@ -83,6 +89,7 @@ def main(argv=None) -> None:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--smoke", action="store_true", help="小规模试跑，结果写到 results/_scratch/")
     p.add_argument("--unseal", action="store_true", help="允许读取 test 集（仅 T_final_test）")
+    p.add_argument("--set", action="append", metavar="KEY=VALUE", help="覆盖实验配置里的一项，会记进 manifest")
     p.set_defaults(fn=cmd_exp)
     p = sub.add_parser("report", help="重新生成 results/INDEX.md")
     p.set_defaults(fn=cmd_report)

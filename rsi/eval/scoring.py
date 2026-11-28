@@ -23,7 +23,7 @@ STARVE_FLOOR_S = 1.0
 P99_SLACK = 1.2
 DIAG_KEYS = ("jct_mean", "jct_p95", "jct_p99", "throughput_per_min", "cache_hit_rate",
              "recompute_token_share", "wait_mean", "wait_max", "wait_share", "recompute_time_share",
-             "tool_time_share", "mem_util", "evictions", "forced_evictions", "policy_call_mean_us")
+             "tool_time_share", "mem_util", "mem_peak", "evictions", "forced_evictions", "policy_call_mean_us")
 
 
 @dataclass
