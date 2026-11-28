@@ -52,7 +52,7 @@ def cmd_exp(a) -> None:
     for item in a.set or []:
         k, v = item.split("=", 1)
         over[k] = yaml.safe_load(v)
-    run_experiment(a.id, seed=a.seed, smoke=a.smoke, unseal=a.unseal, overrides=over)
+    run_experiment(a.id, seed=a.seed, smoke=a.smoke, unseal=a.unseal, overrides=over, resume=a.resume)
 
 
 def cmd_report(a) -> None:
@@ -95,6 +95,7 @@ def main(argv=None) -> None:
     p.add_argument("id")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--smoke", action="store_true", help="小规模试跑，结果写到 results/_scratch/")
+    p.add_argument("--resume", metavar="RUN_ID", help="续跑/重新汇总一个已有的运行（沿用原目录和配置）")
     p.add_argument("--unseal", action="store_true", help="允许读取 test 集（仅 T_final_test）")
     p.add_argument("--set", action="append", metavar="KEY=VALUE", help="覆盖实验配置里的一项，会记进 manifest")
     p.set_defaults(fn=cmd_exp)

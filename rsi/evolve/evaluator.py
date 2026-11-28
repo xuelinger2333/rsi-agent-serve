@@ -56,7 +56,7 @@ def feedback_text(r: dict, ref: dict) -> str:
     return "\n".join(lines)
 
 
-def score_source(source: str, arm: str = "", extra: dict | None = None) -> dict:
+def score_source(source: str, arm: str = "", extra: dict | None = None, log: bool = True) -> dict:
     """评估一份策略源码，记一行日志，返回 {valid, jct_mean, combined_score, reasons, feedback, ...}。"""
     st = context()
     t0 = time.time()
@@ -71,9 +71,9 @@ def score_source(source: str, arm: str = "", extra: dict | None = None) -> dict:
         "reasons": r["reasons"], "n_lines": len(source.splitlines()),
         "eval_seconds": round(time.time() - t0, 3), **(extra or {}),
     }
-    log = st["cfg"].get("evals_log")
-    if log:
-        with open(log, "a", encoding="utf-8") as f:
+    log_path = st["cfg"].get("evals_log") if log else None
+    if log_path:
+        with open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps({**rec, "source": source}, ensure_ascii=False) + "\n")
     rec["feedback"] = feedback_text(r, st["ref"])
     rec["per_rate"] = r["per_rate"]

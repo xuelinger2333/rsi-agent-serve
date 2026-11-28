@@ -145,8 +145,36 @@ def a_offline(ctx: RunContext) -> None:
     fitted = fit_continuum(evolve)
     seeds = _seeds(ctx)
     arch = ctx.dir / "archive"
-    arch.mkdir()
+    arch.mkdir(exist_ok=True)
     evals_log, llm_log = arch / "evals.jsonl", arch / "llm_io.jsonl"
+
+    # 续跑：把上次的日志解压回来，已经跑完的方案直接从日志恢复，没跑完的清掉重跑
+    prior: dict = {}
+    if ctx.resumed:
+        for p in (evals_log, llm_log):
+            gz = p.with_name(p.name + ".gz")
+            if gz.exists() and not p.exists():
+                with gzip.open(gz, "rb") as src_f, open(p, "wb") as dst:
+                    shutil.copyfileobj(src_f, dst)
+                gz.unlink()
+        if evals_log.exists():
+            with open(evals_log, encoding="utf-8") as f:
+                for line in f:
+                    r = json.loads(line)
+                    prior.setdefault(r["arm"], []).append(r)
+    llm_err_before = {t: v["errors"] for t, v in llm.usage_summary(llm_log)["by_tag"].items()}
+
+    def restored(arm: str, need: int, final: str | None = None):
+        recs = prior.get(arm, [])
+        if final and prior.get(final):
+            return {"best_source": prior[final][-1]["source"], "best": prior[final][-1], "n_evals": len(recs)}
+        if not final and recs and len(recs) + llm_err_before.get(arm, 0) >= need:
+            return search._pick([(r["source"], r) for r in recs])
+        if recs:        # 半截的记录：清掉，免得和重跑的混在一起
+            ctx.log(f"{arm}: dropping {len(recs)} partial records")
+            keep = [l for l in open(evals_log, encoding="utf-8") if json.loads(l)["arm"] != arm]
+            evals_log.write_text("".join(keep), encoding="utf-8", newline="\n")
+        return None
     ectx = {"traces": str(resolve(cfg["traces"]["evolve"])), "calibration": str(resolve(cfg["calibration"])),
             "rates": cfg["rates"], "seeds": seeds, "n_tasks": cfg.get("n_tasks"), "stats_enabled": False,
             "ref_params": fitted, "evals_log": str(evals_log)}
@@ -160,32 +188,42 @@ def a_offline(ctx: RunContext) -> None:
     ref_s = evaluate(baseline("continuum", fitted), spec_s)
 
     cont_src = render_with_params((BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), fitted)
-    ref_rec = score_source(cont_src, arm="continuum")
+    ref_rec = score_source(cont_src, arm="continuum", log=not prior.get("continuum"))
     arms: dict = {"continuum": {"best_source": cont_src, "best": ref_rec, "n_evals": 1}}
     skipped: dict = {}
 
-    ctx.log(f"continuum_tuned: {budget} trials")
-    params, _, hist = tune_continuum(evolve, spec_e, ref_e, budget, ctx.seed)
-    src = render_with_params((BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), params)
-    with open(evals_log, "a", encoding="utf-8") as f:       # 调参的逐次记录并入同一份日志
-        for h in hist:
-            f.write(json.dumps({"arm": "continuum_tuned", "valid": h["valid"], "jct_mean": h["jct_mean"],
-                                "params": h["params"]}, ensure_ascii=False) + "\n")
-    arms["continuum_tuned"] = {"best_source": src, "best": score_source(src, arm="continuum_tuned_final"), "n_evals": budget}
+    arms["continuum_tuned"] = restored("continuum_tuned", budget, final="continuum_tuned_final")
+    if not arms["continuum_tuned"]:
+        ctx.log(f"continuum_tuned: {budget} trials")
+        params, _, hist = tune_continuum(evolve, spec_e, ref_e, budget, ctx.seed)
+        src = render_with_params((BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), params)
+        with open(evals_log, "a", encoding="utf-8") as f:       # 调参的逐次记录并入同一份日志
+            for h in hist:
+                f.write(json.dumps({"arm": "continuum_tuned", "valid": h["valid"], "jct_mean": h["jct_mean"],
+                                    "params": h["params"]}, ensure_ascii=False) + "\n")
+        arms["continuum_tuned"] = {"best_source": src, "best": score_source(src, arm="continuum_tuned_final"), "n_evals": budget}
 
-    ctx.log(f"random_search: {budget} samples")
-    arms["random_search"] = search.random_search(sorted(tstats), budget, ctx.seed)
+    arms["random_search"] = restored("random_search", budget)
+    if not arms["random_search"]:
+        ctx.log(f"random_search: {budget} samples")
+        arms["random_search"] = search.random_search(sorted(tstats), budget, ctx.seed)
 
     if llm.available():
         system = system_prompt(ctx.calib, tstats, stats_enabled=False)
         ctx.save_text("archive/system_prompt.txt", system)
-        ctx.log("oneshot")
-        arms["oneshot"] = search.llm_samples(system, cont_src, ref_rec["feedback"], 1, "oneshot", cfg["temperature"])
-        ctx.log(f"best_of_n: {budget} samples")
-        arms["best_of_n"] = search.llm_samples(system, cont_src, ref_rec["feedback"], budget, "best_of_n", cfg["temperature"])
-        ctx.log(f"evolve: {budget} iterations")
-        arms["evolve"] = search.openevolve_search(system, cont_src, budget, ctx.seed, arch,
-                                                  temperature=cfg["temperature"], parallel=cfg.get("parallel", 4))
+        arms["oneshot"] = restored("oneshot", 1)
+        if not arms["oneshot"]:
+            ctx.log("oneshot")
+            arms["oneshot"] = search.llm_samples(system, cont_src, ref_rec["feedback"], 1, "oneshot", cfg["temperature"])
+        arms["best_of_n"] = restored("best_of_n", budget)
+        if not arms["best_of_n"]:
+            ctx.log(f"best_of_n: {budget} samples")
+            arms["best_of_n"] = search.llm_samples(system, cont_src, ref_rec["feedback"], budget, "best_of_n", cfg["temperature"])
+        arms["evolve"] = restored("evolve", budget, final="evolve_final")
+        if not arms["evolve"]:
+            ctx.log(f"evolve: {budget} iterations")
+            arms["evolve"] = search.openevolve_search(system, cont_src, budget, ctx.seed, arch,
+                                                      temperature=cfg["temperature"], parallel=cfg.get("parallel", 4))
     else:
         for a in ("oneshot", "best_of_n", "evolve"):
             skipped[a] = "没有配置大模型 API（.env 里的 RSI_LLM_API_KEY）"
@@ -216,7 +254,7 @@ def a_offline(ctx: RunContext) -> None:
     # 在 select 集上比较
     table, rows = {}, []
     for name, a in arms.items():
-        row = {"n_evals": a["n_evals"], "found_valid": a["best_source"] is not None}
+        row = {"n_evals": counts.get(name, {}).get("n", a["n_evals"]), "found_valid": a["best_source"] is not None}
         if a["best_source"]:
             ctx.save_text(f"policies/{name}.py", a["best_source"])
             from rsi.policies.loader import load_source
@@ -256,6 +294,11 @@ def a_offline(ctx: RunContext) -> None:
                 "verdict": "大模型方案未运行" if skipped else "进化没有找到有效策略"}
     if llm.is_fake():
         head["verdict"] = "假模型，仅验证流程"
+    failed = {t: v["errors"] for t, v in usage["by_tag"].items() if v.get("errors")}
+    if failed:          # 例如余额耗尽：该方案没有用满预算，不能和其他方案比
+        head["verdict"] = ("不完整，不能作为结论（大模型调用失败：" + "，".join(f"{t} {n} 次" for t, n in failed.items())
+                           + f"）；仅供参考：{head['verdict']}")
+        ctx.status = "incomplete"
     ctx.metrics = {"headline": head, "arms": table, "skipped": skipped, "budget": budget, "llm": usage,
                    "llm_cost": cost, "llm_model": "fake" if llm.is_fake() else llm.settings()["model"],
                    "ref": {"evolve_jct": ref_e["jct_mean"], "select_jct": ref_s["jct_mean"]}}

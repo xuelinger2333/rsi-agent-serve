@@ -1,0 +1,25 @@
+[    0.1s] run 20261128-204658_laptop_9928b1d_s0 -> results\A_offline\runs\20261128-204658_laptop_9928b1d_s0
+[    3.8s] continuum_tuned: 100 trials
+[   78.2s] random_search: 100 samples
+[  304.2s] oneshot
+[  308.6s] best_of_n: 100 samples
+[ 1246.1s] evolve: 100 iterations
+[ 1466.3s] Traceback (most recent call last):
+  File "D:\DevProjects\rsi-agent-serve\rsi\exp\runner.py", line 137, in run_experiment
+    EXPERIMENTS[exp_id](ctx)
+  File "D:\DevProjects\rsi-agent-serve\rsi\exp\experiments.py", line 240, in a_offline
+    usage = llm.usage_summary(llm_log)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DevProjects\rsi-agent-serve\rsi\evolve\llm.py", line 124, in usage_summary
+    r = json.loads(line)
+        ^^^^^^^^^^^^^^^^
+  File "C:\Users\13178\AppData\Roaming\uv\python\cpython-3.12.12-windows-x86_64-none\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\13178\AppData\Roaming\uv\python\cpython-3.12.12-windows-x86_64-none\Lib\json\decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\13178\AppData\Roaming\uv\python\cpython-3.12.12-windows-x86_64-none\Lib\json\decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+

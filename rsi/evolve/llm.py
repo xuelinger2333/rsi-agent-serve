@@ -36,8 +36,13 @@ def available() -> bool:
 def _log(rec: dict) -> None:
     path = os.environ.get("RSI_LLM_LOG")
     if path:
-        with open(path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        # 多个线程/进程同时追加：一次系统调用写完整行，避免行被撕开
+        data = (json.dumps(rec, ensure_ascii=False) + "\n").encode("utf-8")
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0))
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
 
 
 def _fake_reply(messages: list[dict]) -> str:
@@ -116,16 +121,21 @@ def init_client(model_cfg):
 
 def usage_summary(log_path) -> dict:
     """从落盘的日志里汇总调用次数和 token 数。"""
-    out = {"calls": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0, "by_tag": {}}
+    out = {"calls": 0, "errors": 0, "corrupt_lines": 0, "prompt_tokens": 0, "completion_tokens": 0, "by_tag": {}}
     if not os.path.exists(log_path):
         return out
     with open(log_path, encoding="utf-8") as f:
         for line in f:
-            r = json.loads(line)
+            try:
+                r = json.loads(line)
+            except ValueError:
+                out["corrupt_lines"] += 1
+                continue
             out["calls"] += 1
             out["errors"] += "error" in r
-            t = out["by_tag"].setdefault(r.get("tag", ""), {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0})
+            t = out["by_tag"].setdefault(r.get("tag", ""), {"calls": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0})
             t["calls"] += 1
+            t["errors"] += "error" in r
             for k in ("prompt_tokens", "completion_tokens"):
                 v = (r.get("usage") or {}).get(k, 0)
                 out[k] += v

@@ -62,15 +62,25 @@ def load_config(exp_id: str, smoke: bool, overrides: dict | None = None) -> dict
 
 
 class RunContext:
-    def __init__(self, exp_id: str, seed: int, smoke: bool, unseal: bool = False, overrides: dict | None = None):
+    def __init__(self, exp_id: str, seed: int, smoke: bool, unseal: bool = False, overrides: dict | None = None,
+                 resume: str | None = None):
         self.exp_id, self.seed, self.smoke, self.unseal = exp_id, seed, smoke, unseal
         self.cfg = load_config(exp_id, smoke, overrides)
         sha = _git("rev-parse", "--short=7", "HEAD") or "nogit"
         dirty = bool(_git("status", "--porcelain", "--untracked-files=no"))
         self.run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{machine_name()}_{sha}{'-dirty' if dirty else ''}_s{seed}"
         base = RESULTS_DIR / "_scratch" if smoke else RESULTS_DIR
-        self.dir = base / exp_id / "runs" / self.run_id
-        self.dir.mkdir(parents=True, exist_ok=False)
+        self.resumed = bool(resume)
+        if resume:      # 续跑：沿用原目录、原配置和原种子，已完成的部分由实验自己从日志里恢复
+            self.run_id = resume
+            self.dir = base / exp_id / "runs" / resume
+            old = json.loads((self.dir / "manifest.json").read_text(encoding="utf-8"))
+            self.seed = seed = old["seed"]
+            overrides = old.get("overrides") or {}
+            self.cfg = yaml.safe_load((self.dir / "config.yaml").read_text(encoding="utf-8"))
+        else:
+            self.dir = base / exp_id / "runs" / self.run_id
+            self.dir.mkdir(parents=True, exist_ok=False)
         self.calib = load_calibration(resolve(self.cfg["calibration"]))
         self._traces: dict = {}
         self._t0 = time.time()
@@ -85,7 +95,14 @@ class RunContext:
                             "sha": self.calib.sha, "placeholder": self.calib.placeholder},
             "traces": {},
         }
-        self.save_text("config.yaml", yaml.safe_dump(self.cfg, allow_unicode=True, sort_keys=False))
+        if resume:
+            self.manifest.update(run_id=resume, started=old["started"], git_sha=old["git_sha"], git_dirty=old["git_dirty"],
+                                 command=old.get("command", ""), traces=old.get("traces", {}),
+                                 resumed=(old.get("resumed") or []) + [{
+                                     "at": datetime.now().isoformat(timespec="seconds"), "git_sha": sha, "git_dirty": dirty,
+                                     "previous_status": old.get("status"), "previous_error": old.get("error")}])
+        else:
+            self.save_text("config.yaml", yaml.safe_dump(self.cfg, allow_unicode=True, sort_keys=False))
         self._write_manifest()
 
     def traces(self, split: str) -> list[dict]:
@@ -126,16 +143,16 @@ class RunContext:
 
 
 def run_experiment(exp_id: str, seed: int = 0, smoke: bool = False, unseal: bool = False,
-                   overrides: dict | None = None) -> Path:
+                   overrides: dict | None = None, resume: str | None = None) -> Path:
     import rsi.exp.experiments  # noqa: F401  注册所有实验
 
     if exp_id not in EXPERIMENTS:
         raise SystemExit(f"未知实验 {exp_id}；可选：{', '.join(sorted(EXPERIMENTS))}")
-    ctx = RunContext(exp_id, seed, smoke, unseal, overrides)
-    ctx.log(f"run {ctx.run_id} -> {ctx.dir.relative_to(ROOT)}")
+    ctx = RunContext(exp_id, seed, smoke, unseal, overrides, resume)
+    ctx.log(f"{'resume' if resume else 'run'} {ctx.run_id} -> {ctx.dir.relative_to(ROOT)}")
     try:
         EXPERIMENTS[exp_id](ctx)
-        ctx.finish("ok")
+        ctx.finish(getattr(ctx, "status", None) or "ok")
     except BaseException as e:
         ctx.log(traceback.format_exc())
         ctx.finish("failed", f"{type(e).__name__}: {e}")

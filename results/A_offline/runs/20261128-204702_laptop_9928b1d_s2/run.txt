@@ -1,0 +1,7 @@
+[    0.1s] run 20261128-204702_laptop_9928b1d_s2 -> results\A_offline\runs\20261128-204702_laptop_9928b1d_s2
+[    3.6s] continuum_tuned: 100 trials
+[  291.1s] random_search: 100 samples
+[  588.9s] oneshot
+[  595.6s] best_of_n: 100 samples
+[ 1751.3s] evolve: 100 iterations
+[ 2162.7s] done
