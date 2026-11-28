@@ -1,0 +1,27 @@
+title: 阶段 A（真机标定）：换成真机测得的引擎模型后重做搜索（Q2 Q3）
+# 与 A_offline 同一段代码，区别：标定换成真机测得的 step 模型；到达率按真机的饱和点重新选；
+# 只新跑不花钱的方案和小步迭代（greedy），其余大模型方案的候选沿用 A_offline 里已生成的、重新评分。
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+n_tasks: 240
+rates: [0.07, 0.08, 0.09]   # 真机标定下 0.07 显存刚打满，0.09 明显排队（对应占位标定下的 0.10 / 0.16）
+arrival_seeds: 2
+budget: 100
+temperature: 0.8
+parallel: 4
+llm_budget_cny: 0.6
+llm_arms: [oneshot, best_of_n, greedy]
+reuse_samples_exp: A_offline
+reuse_samples_from:
+  0: 20261128-204658_laptop_9928b1d_s0
+  1: 20261128-204700_laptop_9928b1d_s1
+  2: 20261128-204702_laptop_9928b1d_s2
+# 占位标定下得到的两个策略，原样拿到真机标定下比较
+extra_policies:
+  placeholder_tuned: policies/evolved/A_tuned_s2.py
+  placeholder_greedy: policies/evolved/A_greedy_s2.py
+smoke:
+  n_tasks: 120
+  rates: [0.08]
+  arrival_seeds: 1
+  budget: 6
+  reuse_samples_from: null

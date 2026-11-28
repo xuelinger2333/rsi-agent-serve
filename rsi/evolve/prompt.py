@@ -34,8 +34,7 @@ this program), attained_service (GPU seconds this program has used), enqueue_tim
 {stats_note}
 
 Engine facts: KV cache costs {kv} bytes per token; the KV budget is {budget_gb:.1f} GB (about {budget_tok} tokens).
-Prefill runs at about {prefill} tokens/s (shared between requests prefilling at the same time). Decode speed
-per request by number of running requests: {decode}. At most {max_batch} requests run at once.
+{speed}
 A pinned cache blocks memory: over-protecting makes other requests wait; under-protecting causes recomputation.
 
 Tool durations observed in the training workload (seconds):
@@ -65,13 +64,31 @@ STATS_ON = ("`s.stats` is a dict that persists across calls for the lifetime of 
             "online, for example per-tool duration statistics from p.tool_history[-1] in on_turn_arrival.")
 
 
+SPEED_FLUID = """Prefill runs at about {prefill} tokens/s (shared between requests prefilling at the same time). Decode speed
+per request by number of running requests: {decode}. At most {max_batch} requests run at once."""
+
+# 真机（step 引擎模型）上测到的行为：prefill 先来先算，并且会挡住所有请求的 decode
+SPEED_STEP = """The engine works in steps (measured on the real GPU). Prefill runs at about {prefill} tokens/s and is
+first-come-first-served between requests, at most {step} tokens per step. While ANY request is prefilling,
+every decoding request emits only one token per step, and a step carrying a full prefill chunk takes about
+{chunk_s:.2f} s: recomputing one evicted context of 8000 tokens stalls all running requests for about {stall:.1f} s.
+With no prefill in progress each request decodes at {decode}; decode slows
+only mildly as more requests run together. At most {max_batch} requests run at once."""
+
+
 def system_prompt(calib: Calibration, tool_stats: dict, stats_enabled: bool) -> str:
     rows = ["  tool        n     p50     p75     p90     p99"]
     for t, d in tool_stats.items():
         rows.append(f"  {t:10} {d['n']:4d} {d['p50']:7.2f} {d['p75']:7.2f} {d['p90']:7.2f} {d['p99']:7.2f}")
+    decode = ", ".join(f"{k}: {v} tok/s" for k, v in sorted(calib.decode_tps.items()))
+    if calib.engine_model == "step":
+        pre = lambda n: calib.step_overhead * -(-n // calib.step_tokens) + calib.prefill_a * n + calib.prefill_b * n * n
+        speed = SPEED_STEP.format(prefill=int(calib.prefill_tps), step=calib.step_tokens, chunk_s=pre(calib.step_tokens),
+                                  stall=pre(8000), max_batch=calib.max_batch,
+                                  decode=f"about {calib.decode_tps[1]:.0f} tok/s alone and {calib.decode_tps[16]:.0f} tok/s with 16 running")
+    else:
+        speed = SPEED_FLUID.format(prefill=int(calib.prefill_tps), decode=decode, max_batch=calib.max_batch)
     return TEMPLATE.format(
         stats_note=STATS_ON if stats_enabled else STATS_OFF,
         kv=calib.kv_bytes_per_token, budget_gb=calib.kv_budget_bytes / 2 ** 30,
-        budget_tok=calib.kv_budget_bytes // calib.kv_bytes_per_token, prefill=int(calib.prefill_tps),
-        decode=", ".join(f"{k}: {v} tok/s" for k, v in sorted(calib.decode_tps.items())),
-        max_batch=calib.max_batch, tool_table="\n".join(rows))
+        budget_tok=calib.kv_budget_bytes // calib.kv_bytes_per_token, speed=speed, tool_table="\n".join(rows))

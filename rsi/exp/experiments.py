@@ -116,6 +116,7 @@ def p0_headroom(ctx: RunContext) -> None:
         (BASELINE_DIR / "continuum.py").read_text(encoding="utf-8"), top["tuned_params"]))
 
 
+@experiment("A_real")
 @experiment("A_offline")
 def a_offline(ctx: RunContext) -> None:
     """阶段 A：离线进化是否优于调参，收益来自哪里（Q2、Q3、Q6）。
@@ -189,9 +190,10 @@ def a_offline(ctx: RunContext) -> None:
     # 复用旧运行里大模型已经写好的候选：独立生成的方案不依赖评分规则，换规则后重新评分即可，不必再花钱生成
     reuse_id, reused = (cfg.get("reuse_samples_from") or {}).get(ctx.seed), {}
     if reuse_id and not ctx.resumed:
-        old_dir = ctx.dir.parent / reuse_id
+        reuse_exp = cfg.get("reuse_samples_exp") or ctx.exp_id
+        old_dir = ROOT_RESULTS / reuse_exp / "runs" / reuse_id
         old_m = json.loads((old_dir / "manifest.json").read_text(encoding="utf-8"))
-        assert old_m["seed"] == ctx.seed and old_m["exp_id"] == ctx.exp_id, "只能复用同一实验、同一种子的候选"
+        assert old_m["seed"] == ctx.seed and old_m["exp_id"] == reuse_exp, "只能复用同一种子的候选"
         with gzip.open(old_dir / "archive" / "evals.jsonl.gz", "rt", encoding="utf-8") as f:
             for line in f:
                 r = json.loads(line)
@@ -284,6 +286,11 @@ def a_offline(ctx: RunContext) -> None:
             w.writerow([a, c["n"], int(r["valid"]), r["jct_mean"], c["best"]])
     ctx.save_text("curve.csv", curve.getvalue())
 
+    # 别处得到的策略文件（例如在另一份标定下进化出来的）：不参与搜索，只在同一张表里比较
+    for name, path in (cfg.get("extra_policies") or {}).items():
+        src = resolve(path).read_text(encoding="utf-8")
+        arms[name] = {"best_source": src, "best": score_source(src, arm=f"extra_{name}", log=False), "n_evals": 0}
+
     # 在 select 集上比较
     table, rows = {}, []
     for name, a in arms.items():
@@ -352,7 +359,9 @@ def a_offline(ctx: RunContext) -> None:
                     f"输出 {usage['completion_tokens']} token" + (f"，其中命中缓存 {usage.get('prompt_cache_hit_tokens', 0)}，思考 token {usage.get('reasoning_tokens', 0)}；"
                        f"按 .env 里的单价估算约 {cost:.2f} 元。" if cost is not None else "。"), ""]
     if reuse_id:
-        summary += [f"oneshot 和 best_of_n 的候选沿用自 `{reuse_id}`（同一模型当时生成），本次只在评分规则版本 2 下重新评分，没有重新调用大模型。", ""]
+        summary += [f"oneshot 和 best_of_n 的候选沿用自 `{cfg.get('reuse_samples_exp') or ctx.exp_id}/{reuse_id}`（同一模型当时生成），本次只重新评分，没有重新调用大模型。", ""]
+    if cfg.get("extra_policies"):
+        summary += ["表中 " + "、".join(cfg["extra_policies"]) + " 是别处得到的策略文件，不参与本次搜索，评估次数记为 0。", ""]
     ctx.save_text("summary.md", "\n".join(summary) + "\n")
     if main:
         shutil.copyfile(ctx.dir / "policies" / f"{main}.py", ctx.dir / "best_policy.py")
