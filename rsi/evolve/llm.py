@@ -3,6 +3,12 @@
 环境变量：RSI_LLM_BASE_URL、RSI_LLM_API_KEY、RSI_LLM_MODEL。
 RSI_LLM_BASE_URL=fake 时不联网，返回从参数化策略族里抽的策略（偶尔故意返回违规代码），
 只用来验证流程，结果没有任何意义。
+
+省钱相关：
+  RSI_LLM_THINKING        默认 disabled：请求里带 thinking={"type": "disabled"}；回复里一旦出现思考内容或思考 token 就报错中止
+  RSI_LLM_BUDGET_CNY      本次运行（一份日志）的花费上限，超过后不再发请求，直接抛 BudgetExceeded
+  RSI_LLM_PRICE_IN / _HIT / _OUT   每百万 token 的价格（元）：未命中缓存的输入 / 命中缓存的输入 / 输出
+余额不足（402）不重试。
 """
 from __future__ import annotations
 
@@ -22,6 +28,48 @@ FAKE_TOOLS = ["bash", "edit", "grep", "install", "read_file", "run_tests"]
 def settings() -> dict:
     return {"base_url": os.environ.get("RSI_LLM_BASE_URL", ""), "api_key": os.environ.get("RSI_LLM_API_KEY", ""),
             "model": os.environ.get("RSI_LLM_MODEL", "deepseek-chat")}
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+def prices() -> tuple[float, float, float]:
+    g = lambda k, d: float(os.environ.get(k) or d)      # noqa: E731
+    return g("RSI_LLM_PRICE_IN", 2.0), g("RSI_LLM_PRICE_HIT", 0.04), g("RSI_LLM_PRICE_OUT", 8.0)
+
+
+def cost_of(usage: dict) -> float:
+    """按 usage 估算一次调用的花费（元）。没有命中/未命中明细时全按未命中算。"""
+    p_in, p_hit, p_out = prices()
+    hit = usage.get("prompt_cache_hit_tokens", 0) or 0
+    miss = usage.get("prompt_cache_miss_tokens")
+    if miss is None:
+        miss = (usage.get("prompt_tokens", 0) or 0) - hit
+    return (miss * p_in + hit * p_hit + (usage.get("completion_tokens", 0) or 0) * p_out) / 1e6
+
+
+_spent = {"path": None, "offset": 0, "cny": 0.0}
+
+
+def spent_cny() -> float:
+    """当前日志里已经花掉的钱；增量读取，多个进程各读各的。"""
+    path = os.environ.get("RSI_LLM_LOG")
+    if not path or not os.path.exists(path):
+        return 0.0
+    if _spent["path"] != path:
+        _spent.update(path=path, offset=0, cny=0.0)
+    with open(path, "rb") as f:
+        f.seek(_spent["offset"])
+        chunk = f.read()
+    end = chunk.rfind(b"\n") + 1
+    for line in chunk[:end].splitlines():
+        try:
+            _spent["cny"] += cost_of(json.loads(line).get("usage") or {})
+        except ValueError:
+            pass
+    _spent["offset"] += end
+    return _spent["cny"]
 
 
 def is_fake() -> bool:
@@ -74,23 +122,43 @@ async def achat(messages: list[dict], *, temperature: float = 0.7, max_tokens: i
     else:
         import openai
 
-        client = openai.AsyncOpenAI(base_url=s["base_url"], api_key=s["api_key"], timeout=timeout)
+        cap = float(os.environ.get("RSI_LLM_BUDGET_CNY") or 0)
+        if cap and spent_cny() >= cap:
+            _log({**rec, "error": f"BudgetExceeded: spent {spent_cny():.3f} >= cap {cap}", "latency_s": 0.0})
+            raise BudgetExceeded(f"本次运行的大模型花费已到上限 {cap} 元")
+        thinking = os.environ.get("RSI_LLM_THINKING", "disabled")
+        extra = {"thinking": {"type": thinking}} if thinking in ("enabled", "disabled") else None
+        client = openai.AsyncOpenAI(base_url=s["base_url"], api_key=s["api_key"], timeout=timeout, max_retries=0)
         last = None
         for attempt in range(retries):
             try:
                 resp = await client.chat.completions.create(model=s["model"], messages=messages,
-                                                            temperature=temperature, max_tokens=max_tokens)
+                                                            temperature=temperature, max_tokens=max_tokens,
+                                                            extra_body=extra)
                 break
-            except Exception as e:      # 网络错误、限流等：退避重试
+            except Exception as e:      # 网络错误、限流等：退避重试；余额不足不重试
                 last = e
+                if getattr(e, "status_code", None) == 402:
+                    break
                 await asyncio.sleep(2 ** attempt * 2)
         else:
+            last = last or RuntimeError("no attempt made")
+        if last is not None and "resp" not in locals():
             _log({**rec, "error": f"{type(last).__name__}: {last}", "latency_s": time.time() - t0})
             raise last
-        reply = resp.choices[0].message.content or ""
+        msg = resp.choices[0].message
+        reply = msg.content or ""
         u = resp.usage
-        usage = {"prompt_tokens": getattr(u, "prompt_tokens", 0) or 0,
-                 "completion_tokens": getattr(u, "completion_tokens", 0) or 0}
+        ud = u.model_dump() if hasattr(u, "model_dump") else {}
+        usage = {"prompt_tokens": ud.get("prompt_tokens", 0) or 0,
+                 "completion_tokens": ud.get("completion_tokens", 0) or 0,
+                 "prompt_cache_hit_tokens": ud.get("prompt_cache_hit_tokens", 0) or 0,
+                 "prompt_cache_miss_tokens": ud.get("prompt_cache_miss_tokens"),
+                 "reasoning_tokens": (ud.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0}
+        rec["served_model"] = getattr(resp, "model", None)
+        if thinking == "disabled" and (usage["reasoning_tokens"] or getattr(msg, "reasoning_content", None)):
+            _log({**rec, "reply": reply, "usage": usage, "error": "ThinkingNotDisabled", "latency_s": round(time.time() - t0, 3)})
+            raise BudgetExceeded("要求关闭思考，但回复里有思考内容/思考 token，中止以免多花钱")
     _log({**rec, "reply": reply, "usage": usage, "latency_s": round(time.time() - t0, 3)})
     return reply
 
@@ -136,8 +204,9 @@ def usage_summary(log_path) -> dict:
             t = out["by_tag"].setdefault(r.get("tag", ""), {"calls": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0})
             t["calls"] += 1
             t["errors"] += "error" in r
-            for k in ("prompt_tokens", "completion_tokens"):
-                v = (r.get("usage") or {}).get(k, 0)
-                out[k] += v
-                t[k] += v
+            for k in ("prompt_tokens", "completion_tokens", "prompt_cache_hit_tokens", "reasoning_tokens"):
+                v = (r.get("usage") or {}).get(k, 0) or 0
+                out[k] = out.get(k, 0) + v
+                t[k] = t.get(k, 0) + v
+            out["cost_cny"] = out.get("cost_cny", 0.0) + cost_of(r.get("usage") or {})
     return out

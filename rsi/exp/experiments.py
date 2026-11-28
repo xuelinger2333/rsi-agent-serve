@@ -181,6 +181,27 @@ def a_offline(ctx: RunContext) -> None:
     ctx.save_json("archive/eval_context.json", ectx)
     os.environ["RSI_EVAL_CONTEXT"] = str(arch / "eval_context.json")
     os.environ["RSI_LLM_LOG"] = str(llm_log)
+    if cfg.get("llm_budget_cny"):
+        os.environ["RSI_LLM_BUDGET_CNY"] = str(cfg["llm_budget_cny"])
+
+    # 复用旧运行里大模型已经写好的候选：独立生成的方案不依赖评分规则，换规则后重新评分即可，不必再花钱生成
+    reuse_id, reused = (cfg.get("reuse_samples_from") or {}).get(ctx.seed), {}
+    if reuse_id and not ctx.resumed:
+        old_dir = ctx.dir.parent / reuse_id
+        old_m = json.loads((old_dir / "manifest.json").read_text(encoding="utf-8"))
+        assert old_m["seed"] == ctx.seed and old_m["exp_id"] == ctx.exp_id, "只能复用同一实验、同一种子的候选"
+        with gzip.open(old_dir / "archive" / "evals.jsonl.gz", "rt", encoding="utf-8") as f:
+            for line in f:
+                r = json.loads(line)
+                if r["arm"] in ("oneshot", "best_of_n"):
+                    reused.setdefault(r["arm"], []).append(r["source"])
+        ctx.manifest["reused_samples_from"] = reuse_id
+        ctx._write_manifest()
+
+    def rescore(arm: str):
+        ctx.log(f"{arm}: re-scoring {len(reused[arm])} candidates from {reuse_id}")
+        return search._pick([(src, score_source(src, arm=arm, extra={"i": i, "reused": True}))
+                             for i, src in enumerate(reused[arm])])
     st = context()
     spec_e, ref_e = st["spec"], st["ref"]
     # select 集：换任务，也换到达种子
@@ -211,11 +232,11 @@ def a_offline(ctx: RunContext) -> None:
     if llm.available():
         system = system_prompt(ctx.calib, tstats, stats_enabled=False)
         ctx.save_text("archive/system_prompt.txt", system)
-        arms["oneshot"] = restored("oneshot", 1)
+        arms["oneshot"] = restored("oneshot", 1) or (rescore("oneshot") if reused.get("oneshot") else None)
         if not arms["oneshot"]:
             ctx.log("oneshot")
             arms["oneshot"] = search.llm_samples(system, cont_src, ref_rec["feedback"], 1, "oneshot", cfg["temperature"])
-        arms["best_of_n"] = restored("best_of_n", budget)
+        arms["best_of_n"] = restored("best_of_n", budget) or (rescore("best_of_n") if reused.get("best_of_n") else None)
         if not arms["best_of_n"]:
             ctx.log(f"best_of_n: {budget} samples")
             arms["best_of_n"] = search.llm_samples(system, cont_src, ref_rec["feedback"], budget, "best_of_n", cfg["temperature"])
@@ -276,9 +297,7 @@ def a_offline(ctx: RunContext) -> None:
         else:
             rows.append([name, row["n_evals"], row["invalid"], "-", "-", "-", "-", "-", "没找到有效策略", "-"])
     usage = llm.usage_summary(llm_log)
-    cost = None
-    if cfg.get("price_per_mtok_in") is not None and cfg.get("price_per_mtok_out") is not None:
-        cost = (usage["prompt_tokens"] * cfg["price_per_mtok_in"] + usage["completion_tokens"] * cfg["price_per_mtok_out"]) / 1e6
+    cost = usage.get("cost_cny") if usage["calls"] and not llm.is_fake() else None
 
     main = "evolve" if table.get("evolve", {}).get("found_valid") else None
     if main:
@@ -317,7 +336,10 @@ def a_offline(ctx: RunContext) -> None:
         summary += ["未运行的方案：" + "；".join(f"{k}（{v}）" for k, v in skipped.items()), ""]
     if usage["calls"]:
         summary += [f"大模型调用 {usage['calls']} 次（失败 {usage['errors']} 次），输入 {usage['prompt_tokens']} token，"
-                    f"输出 {usage['completion_tokens']} token" + (f"，约 {cost:.2f} 美元。" if cost is not None else "。"), ""]
+                    f"输出 {usage['completion_tokens']} token" + (f"，其中命中缓存 {usage.get('prompt_cache_hit_tokens', 0)}，思考 token {usage.get('reasoning_tokens', 0)}；"
+                       f"按 .env 里的单价估算约 {cost:.2f} 元。" if cost is not None else "。"), ""]
+    if reuse_id:
+        summary += [f"oneshot 和 best_of_n 的候选沿用自 `{reuse_id}`（同一模型当时生成），本次只在评分规则版本 2 下重新评分，没有重新调用大模型。", ""]
     ctx.save_text("summary.md", "\n".join(summary) + "\n")
     if main:
         shutil.copyfile(ctx.dir / "policies" / "evolve.py", ctx.dir / "best_policy.py")

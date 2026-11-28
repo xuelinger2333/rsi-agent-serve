@@ -5,11 +5,15 @@ arrival_seeds: 2
 budget: 100            # 每个方案的评估次数；大模型方案的调用次数上限与之相同
 temperature: 0.8
 parallel: 4
-# 大模型单价（美元 / 百万 token），填了才会估算花费
-price_per_mtok_in: null
-price_per_mtok_out: null
+llm_budget_cny: 2.0    # 单次运行的大模型花费上限（元，按 .env 里的单价估算），到了就停
+# 种子 -> 旧运行号：oneshot / best_of_n 的候选直接沿用旧运行里已生成的，只重新评分，不再调用大模型
+reuse_samples_from:
+  0: 20261128-204658_laptop_9928b1d_s0
+  1: 20261128-204700_laptop_9928b1d_s1
+  2: 20261128-204702_laptop_9928b1d_s2
 smoke:
   n_tasks: 120
   rates: [0.13, 0.16]
   arrival_seeds: 1
   budget: 6
+  reuse_samples_from: null
