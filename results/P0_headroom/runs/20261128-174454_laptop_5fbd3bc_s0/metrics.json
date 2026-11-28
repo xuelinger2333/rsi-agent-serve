@@ -1,0 +1,250 @@
+{
+ "headline": {
+  "metric": "已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务",
+  "value": 4.8300752521374415,
+  "baseline": "continuum_tuned",
+  "baseline_value": 263.9936756294907,
+  "delta_pct": -4.8300752521374415,
+  "verdict": "不确定（没有空间1档，不确定3档）"
+ },
+ "per_rate": {
+  "0.1": {
+   "jct": {
+    "vllm_default": 535.9457276769107,
+    "fixed_ttl": 159.38876492987035,
+    "continuum": 152.96293253255502,
+    "continuum_tuned": 150.58151795896958,
+    "autellix": 502.48598370584824,
+    "oracle": 150.18159538500439
+   },
+   "valid": {
+    "vllm_default": false,
+    "fixed_ttl": true,
+    "continuum": true,
+    "continuum_tuned": true,
+    "autellix": false,
+    "oracle": true
+   },
+   "oracle_gap_pct": 0.265585431323763,
+   "known_gap_pct": 0.265585431323763,
+   "cap_pct": 2.243565772021946,
+   "verdict": "没有空间",
+   "random": {
+    "n": 20,
+    "n_valid": 1,
+    "min": 155.01638983323866,
+    "median": 327.38905389961036,
+    "max": 1108.2076204085743,
+    "spread_pct": 291.14938915081115,
+    "n_beating_tuned": 0
+   },
+   "tuned_diag": {
+    "wait_share": 0.006985446824767142,
+    "recompute_time_share": 0.01545021089545232,
+    "tool_time_share": 0.6252323063611035,
+    "cache_hit_rate": 0.9461123941493456,
+    "mem_util": 0.6741602052175472,
+    "mem_peak": 0.9999843173556857,
+    "jct_p99": 904.9118129443251
+   },
+   "tuned_params": {
+    "ttl_by_tool": {
+     "bash": 14.902,
+     "edit": 0.387,
+     "grep": 1.273,
+     "install": 72.501,
+     "read_file": 0.33,
+     "run_tests": 166.111
+    },
+    "default_ttl": 14.874597692741665,
+    "max_ttl": 85.49511382760913,
+    "protect_on_arrival": false
+   },
+   "oracle_params": {
+    "max_hold": 10,
+    "prio_mode": "las",
+    "protect_on_arrival": false
+   }
+  },
+  "0.13": {
+   "jct": {
+    "vllm_default": 1079.9998687045463,
+    "fixed_ttl": 256.90370247634837,
+    "continuum": 179.59077636508425,
+    "continuum_tuned": 172.05618024032916,
+    "autellix": 1029.5544219438045,
+    "oracle": 165.1226508217674
+   },
+   "valid": {
+    "vllm_default": false,
+    "fixed_ttl": true,
+    "continuum": true,
+    "continuum_tuned": true,
+    "autellix": false,
+    "oracle": false
+   },
+   "oracle_gap_pct": 4.029805502410296,
+   "known_gap_pct": 4.029805502410296,
+   "cap_pct": 10.333771644974876,
+   "verdict": "不确定",
+   "random": {
+    "n": 20,
+    "n_valid": 3,
+    "min": 182.5239989029949,
+    "median": 507.1426021227719,
+    "max": 1287.4521936871568,
+    "spread_pct": 217.87327472770167,
+    "n_beating_tuned": 0
+   },
+   "tuned_diag": {
+    "wait_share": 0.0603114861655028,
+    "recompute_time_share": 0.04302623028424595,
+    "tool_time_share": 0.5494958643161687,
+    "cache_hit_rate": 0.8721131639722864,
+    "mem_util": 0.7175198749602257,
+    "mem_peak": 0.9999813503689237,
+    "jct_p99": 919.6122526835646
+   },
+   "tuned_params": {
+    "ttl_by_tool": {
+     "bash": 1.774,
+     "edit": 0.302,
+     "grep": 0.841,
+     "install": 82.44,
+     "read_file": 0.231,
+     "run_tests": 54.579
+    },
+    "default_ttl": 14.951438494462192,
+    "max_ttl": 4.430143529824667,
+    "protect_on_arrival": true
+   },
+   "oracle_params": {
+    "max_hold": 10,
+    "prio_mode": "las",
+    "protect_on_arrival": false
+   }
+  },
+  "0.16": {
+   "jct": {
+    "vllm_default": 1583.3397937607606,
+    "fixed_ttl": 427.42459225171507,
+    "continuum": 288.48847824523244,
+    "continuum_tuned": 263.9936756294907,
+    "autellix": 1532.6221238324724,
+    "oracle": 251.2425824357027
+   },
+   "valid": {
+    "vllm_default": false,
+    "fixed_ttl": false,
+    "continuum": true,
+    "continuum_tuned": true,
+    "autellix": false,
+    "oracle": true
+   },
+   "oracle_gap_pct": 4.8300752521374415,
+   "known_gap_pct": 4.8300752521374415,
+   "cap_pct": 39.675087154987835,
+   "verdict": "不确定",
+   "random": {
+    "n": 20,
+    "n_valid": 0,
+    "min": 441.47335864594356,
+    "median": 929.818446468372,
+    "max": 2291.0186714538286,
+    "spread_pct": 198.9146719806228,
+    "n_beating_tuned": 0
+   },
+   "tuned_diag": {
+    "wait_share": 0.353655969245674,
+    "recompute_time_share": 0.04309490230420437,
+    "tool_time_share": 0.3583620778612027,
+    "cache_hit_rate": 0.825250192455735,
+    "mem_util": 0.7693702893505091,
+    "mem_peak": 0.9999961853027344,
+    "jct_p99": 997.8990738273031
+   },
+   "tuned_params": {
+    "ttl_by_tool": {
+     "bash": 2.289,
+     "edit": 0.362,
+     "grep": 1.073,
+     "install": 85.424,
+     "read_file": 0.281,
+     "run_tests": 94.266
+    },
+    "default_ttl": 19.860455067694442,
+    "max_ttl": 20.01451063201543,
+    "protect_on_arrival": true
+   },
+   "oracle_params": {
+    "max_hold": 10,
+    "prio_mode": "las",
+    "protect_on_arrival": false
+   }
+  },
+  "0.2": {
+   "jct": {
+    "vllm_default": 2036.167885090459,
+    "fixed_ttl": 588.9148901551071,
+    "continuum": 452.65492054926455,
+    "continuum_tuned": 424.1736774123148,
+    "autellix": 1969.1469666191642,
+    "oracle": 419.49603570144745
+   },
+   "valid": {
+    "vllm_default": false,
+    "fixed_ttl": true,
+    "continuum": true,
+    "continuum_tuned": true,
+    "autellix": false,
+    "oracle": true
+   },
+   "oracle_gap_pct": 1.1027656735805642,
+   "known_gap_pct": 1.1027656735805642,
+   "cap_pct": 62.07306386040331,
+   "verdict": "不确定",
+   "random": {
+    "n": 20,
+    "n_valid": 0,
+    "min": 593.2042206151095,
+    "median": 1098.5039776045382,
+    "max": 2192.640734831305,
+    "spread_pct": 145.60134026132704,
+    "n_beating_tuned": 0
+   },
+   "tuned_diag": {
+    "wait_share": 0.589296545522047,
+    "recompute_time_share": 0.031434093081986116,
+    "tool_time_share": 0.22250501045988313,
+    "cache_hit_rate": 0.8005196304849885,
+    "mem_util": 0.802350423497769,
+    "mem_peak": 0.9999961853027344,
+    "jct_p99": 1182.3034938626631
+   },
+   "tuned_params": {
+    "ttl_by_tool": {
+     "bash": 1.882,
+     "edit": 0.314,
+     "grep": 0.901,
+     "install": 84.112,
+     "read_file": 0.242,
+     "run_tests": 64.461
+    },
+    "default_ttl": 17.27453766956376,
+    "max_ttl": 7.4293896355772,
+    "protect_on_arrival": true
+   },
+   "oracle_params": {
+    "max_hold": 5,
+    "prio_mode": "prog_fcfs",
+    "protect_on_arrival": true
+   }
+  }
+ },
+ "arrival_seeds": [
+  0,
+  1,
+  2
+ ],
+ "n_tasks": 240
+}
