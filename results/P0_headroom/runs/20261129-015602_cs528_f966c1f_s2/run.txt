@@ -1,0 +1,6 @@
+[    0.0s] run 20261129-015602_cs528_f966c1f_s2 -> results/P0_headroom/runs/20261129-015602_cs528_f966c1f_s2
+[   34.3s] rate=0.07: tuned=194.4s known_gap=7.6% cap=4.4% -> 有空间
+[   85.2s] rate=0.08: tuned=321.9s known_gap=14.2% cap=31.4% -> 有空间
+[  152.4s] rate=0.09: tuned=462.3s known_gap=6.8% cap=50.7% -> 有空间
+[  245.7s] rate=0.11: tuned=706.7s known_gap=10.1% cap=67.6% -> 有空间
+[  245.7s] done

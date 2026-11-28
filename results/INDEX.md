@@ -54,10 +54,19 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-28 23:01:19 | laptop | 12733e8 | 0 |  | placeholder_3090_7b（占位） | ok | 元诊断回复数 | 5 |  |  |  | 回复待人工判定，见 results/D_meta/README.md | [打开](D_meta/runs/20261128-230119_laptop_12733e8_s0/summary.md) |
 
+## F_fidelity — 模拟器与真机对照（Q3）
+
+| 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 01:55:37 | cs528 | f966c1f | 0 |  | cs528_3090_qwen25_7b | ok | 步进模型对真机平均完成时间的平均绝对误差(%) | 6.44 | 占位标定的误差(%) | 25.6 |  | 8 个格子 | [打开](F_fidelity/runs/20261129-015537_cs528_f966c1f_s0/summary.md) |
+
 ## P0_headroom — 预先检查：有没有可进化的空间（Q1）
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 01:56:02 | cs528 | f966c1f | 0 | calibration=calibration/cs528_3090_qwen25_7b.yaml rates=[0.07, 0.08, 0.09, 0.11] | cs528_3090_qwen25_7b | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.08，每次 240 个任务 | 14.3 | continuum_tuned | 256.1 | -14.3% | 有空间（有空间4档） | [打开](P0_headroom/runs/20261129-015602_cs528_f966c1f_s0/summary.md) |
+| 2026-11-29 01:56:02 | cs528 | f966c1f | 1 | calibration=calibration/cs528_3090_qwen25_7b.yaml rates=[0.07, 0.08, 0.09, 0.11] | cs528_3090_qwen25_7b | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.11，每次 240 个任务 | 8.19 | continuum_tuned | 602.2 | -8.2% | 有空间（没有空间1档，有空间3档） | [打开](P0_headroom/runs/20261129-015602_cs528_f966c1f_s1/summary.md) |
+| 2026-11-29 01:56:02 | cs528 | f966c1f | 2 | calibration=calibration/cs528_3090_qwen25_7b.yaml rates=[0.07, 0.08, 0.09, 0.11] | cs528_3090_qwen25_7b | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.08，每次 240 个任务 | 14.2 | continuum_tuned | 321.9 | -14.2% | 有空间（有空间4档） | [打开](P0_headroom/runs/20261129-015602_cs528_f966c1f_s2/summary.md) |
 | 2026-11-28 23:03:08 | laptop | 12733e8 | 2 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 3.63 | continuum_tuned | 311.7 | -3.6% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-230308_laptop_12733e8_s2/summary.md) |
 | 2026-11-28 23:03:07 | laptop | 12733e8 | 1 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 1.73 | continuum_tuned | 221.5 | -1.7% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-230307_laptop_12733e8_s1/summary.md) |
 | 2026-11-28 21:37:16 | laptop | 25294ab | 0 |  | placeholder_3090_7b（占位） | ok | 已知最好策略相对调参 Continuum 的提升(%)，rate=0.16，每次 240 个任务 | 4.83 | continuum_tuned | 264.0 | -4.8% | 不确定（没有空间1档，不确定3档） | [打开](P0_headroom/runs/20261128-213716_laptop_25294ab_s0/summary.md) |
