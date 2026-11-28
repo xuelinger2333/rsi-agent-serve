@@ -1,0 +1,28 @@
+# 真机标定，由 `./run.sh calibrate` 生成；原始测量在 calibration/raw/ 下同名 json。
+# 引擎模型为 step：见 rsi/sim/calibration.py 的说明。
+name: cs528_3090_qwen25_7b
+placeholder: false
+gpu: NVIDIA GeForce RTX 3090, 24576 MiB
+model: qwen3-qwen2.5-7b-instruct
+measured: '2026-11-29 01:14:50'
+kv_bytes_per_token: 57344
+kv_tokens_engine: 114592
+kv_budget_bytes: 6374014976
+engine_model: step
+step_tokens: 2048
+step_overhead: 0.03732
+prefill_a: 0.00017134943524684402
+prefill_b: 3.7170333869228703e-09
+decode_d0: 0.019426916830005084
+decode_d1: 1.1242043090584613e-05
+decode_d2: 7.521351476897403e-08
+prefill_fit_max_rel_err: 0.0224
+prefill_tps: 4881
+decode_tps:
+  1: 50.3
+  2: 49.1
+  4: 47.0
+  8: 43.2
+  16: 37.3
+  32: 29.2
+max_batch: 32

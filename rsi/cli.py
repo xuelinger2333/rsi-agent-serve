@@ -55,6 +55,12 @@ def cmd_exp(a) -> None:
     run_experiment(a.id, seed=a.seed, smoke=a.smoke, unseal=a.unseal, overrides=over, resume=a.resume)
 
 
+def cmd_calibrate(a) -> None:
+    from rsi.real.calibrate import main as cal_main
+
+    cal_main(a.name, quick=a.quick)
+
+
 def cmd_report(a) -> None:
     from rsi.exp.report import write_index
 
@@ -99,6 +105,10 @@ def main(argv=None) -> None:
     p.add_argument("--unseal", action="store_true", help="允许读取 test 集（仅 T_final_test）")
     p.add_argument("--set", action="append", metavar="KEY=VALUE", help="覆盖实验配置里的一项，会记进 manifest")
     p.set_defaults(fn=cmd_exp)
+    p = sub.add_parser("calibrate", help="真机标定（需要本地 vLLM 已启动：scripts/serve_vllm.sh start）")
+    p.add_argument("--name", required=True, help="标定名，例如 cs528_3090_qwen25_7b")
+    p.add_argument("--quick", action="store_true", help="只跑少量测量检查流程，不写标定文件")
+    p.set_defaults(fn=cmd_calibrate)
     p = sub.add_parser("report", help="重新生成 results/INDEX.md")
     p.set_defaults(fn=cmd_report)
     a = ap.parse_args(argv)

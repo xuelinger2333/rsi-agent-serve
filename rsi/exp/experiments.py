@@ -730,3 +730,181 @@ def c_online(ctx: RunContext) -> None:
         ctx.status = "incomplete"
         ctx.metrics["headline"]["verdict"] = "不完整（大模型调用失败）；" + ctx.metrics["headline"]["verdict"]
     ctx.save_text("summary.md", "\n".join(lines) + "\n")
+
+
+# ---- F_fidelity：模拟器与真机对照 ------------------------------------------------
+def _spearman(a: list[float], b: list[float]) -> float:
+    def rank(xs):
+        order = sorted(range(len(xs)), key=lambda i: xs[i])
+        r = [0.0] * len(xs)
+        for k, i in enumerate(order):
+            r[i] = float(k)
+        return r
+    if len(a) < 3:
+        return float("nan")
+    ra, rb = rank(a), rank(b)
+    ma, mb = sum(ra) / len(ra), sum(rb) / len(rb)
+    num = sum((x - ma) * (y - mb) for x, y in zip(ra, rb))
+    den = (sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb)) ** 0.5
+    return num / den if den else float("nan")
+
+
+@experiment("F_fidelity")
+def f_fidelity(ctx: RunContext) -> None:
+    """同一份负载、同一个策略文件，分别在三种模拟器和真机上跑，比较绝对值、策略排序和相对差距。
+
+    三种模拟器：占位标定（上真机之前所有结论用的那个）、真机参数 + 原引擎模型（fluid）、真机参数 + 步进模型（step）。
+    每个真机格子跑完就落盘到 cells/，中断后用 --resume 续跑不会重复已完成的格子。
+    """
+    import dataclasses
+    import json
+    import os
+
+    from rsi.policies.loader import load_policy
+    from rsi.real.calibrate import gpu_others
+    from rsi.real.runner import RealRunner
+    from rsi.sim.calibration import load_calibration
+    from rsi.sim.engine import PolicyError, Simulator
+    from rsi.traces.io import make_workload
+
+    cfg = ctx.cfg
+    cal = ctx.calib
+    cal_old = load_calibration(resolve_path(cfg["old_calibration"]))
+    # 真机参数但沿用原来的引擎模型，用来区分“参数不准”和“模型结构不对”
+    cal_fluid = dataclasses.replace(cal, engine_model="fluid")
+    tasks = ctx.traces(cfg.get("split", "evolve"))
+    n = cfg["n_tasks"]
+
+    def make_policy(spec: str):
+        if spec == "continuum_fitted":
+            return baseline("continuum", fit_continuum(ctx.traces("evolve")))
+        if "/" in spec:
+            return load_policy(resolve_path(spec))
+        return baseline(spec)
+
+    keys = ("jct_mean", "jct_p50", "jct_p95", "jct_p99", "cache_hit_rate", "wait_mean", "wait_max", "wait_share",
+            "makespan", "mem_util", "mem_peak", "evictions", "forced_evictions", "recompute_token_share")
+
+    def sim(lp, wl, c):
+        s = Simulator(wl, c, lp.new(), time_limit=cfg["collapse_s"])
+        try:
+            m = s.run()
+        except PolicyError as e:
+            return {"error": str(e)}
+        out = {k: m[k] for k in keys}
+        out["task_jct"] = {tid: jct for tid, _, jct, _ in s.task_records}
+        return out
+
+    cells = []
+    for rate in cfg["rates"]:
+        for name, spec in cfg["policies"].items():
+            cells.append((rate, name, spec, True))
+            if name in (cfg.get("no_touch") or []):
+                cells.append((rate, name, spec, False))
+    results = []
+    for rate, name, spec, touch in cells:
+        cid = f"r{rate}_{name}{'' if touch else '_notouch'}"
+        path = ctx.dir / "cells" / f"{cid}.json"
+        if path.exists():
+            results.append(json.loads(path.read_text(encoding="utf-8")))
+            ctx.log(f"{cid}: 已有结果，跳过")
+            continue
+        lp = make_policy(spec)
+        wl = make_workload(tasks, rate, ctx.seed, n)
+        cell = {"id": cid, "rate": rate, "policy": name, "touch": touch,
+                "sim_placeholder": sim(lp, wl, cal_old), "sim_fluid": sim(lp, wl, cal_fluid), "sim_step": sim(lp, wl, cal)}
+        ctx.log(f"{cid}: 模拟 step={cell['sim_step'].get('jct_mean', float('nan')):.1f}s "
+                f"fluid={cell['sim_fluid'].get('jct_mean', float('nan')):.1f}s "
+                f"占位={cell['sim_placeholder'].get('jct_mean', float('nan')):.1f}s，开始真机回放")
+        others = gpu_others()
+        rr = RealRunner(wl, cal, lp.new(), seed=ctx.seed, touch=touch, wall_limit=cfg["collapse_s"],
+                        progress=lambda d, tot, now: ctx.log(f"   {d}/{tot} 完成，t={now:.0f}s") if d % 20 == 0 else None)
+        pre = rr.engine.metrics().get("num_preemptions_total", 0.0)
+        try:
+            m = rr.run()
+            real = {k: m[k] for k in keys}
+            real.update(m["real"])
+            real["task_jct"] = {tid: jct for tid, _, jct, _ in rr.task_records}
+        except PolicyError as e:
+            real = {"error": str(e)}
+            import time as _t
+            _t.sleep(60)        # 让还在引擎里的请求跑完，不影响下一个格子
+        real["engine_preemptions"] = rr.engine.metrics().get("num_preemptions_total", 0.0) - pre
+        real["gpu_apps_before"] = others
+        real["gpu_apps_after"] = gpu_others()
+        cell["real"] = real
+        ctx.save_json(f"cells/{cid}.json", cell)
+        ctx.save_json(f"turns/{cid}.json", [[t["task"], t["turn"], t["in"], t["out"], t["model_cached"], t["real_cached"],
+                                             round(t["start"], 3), round(t["wait"], 3), round(t["ttft"], 4),
+                                             round(t["total"], 4), t["touches"], round(t.get("touch_time", 0.0), 4)]
+                                            for t in rr.turn_log])
+        ctx.log(f"{cid}: 真机 {real.get('jct_mean', float('nan')):.1f}s  命中率 {real.get('cache_hit_rate', float('nan')):.3f}"
+                f"  刷新 {real.get('touches', 0)} 次  " + (real.get("error") or ""))
+        results.append(cell)
+
+    # ---- 汇总 ----
+    def g(c, which, k="jct_mean"):
+        return c[which].get(k)
+
+    def err(c, which):
+        a, b = g(c, which), g(c, "real")
+        return 100.0 * (a - b) / b if a is not None and b is not None else None
+
+    rows, per_rate = [], {}
+    for c in results:
+        r = c["real"]
+        tj = r.get("task_jct") or {}
+        sj = c["sim_step"].get("task_jct") or {}
+        common = [t for t in tj if t in sj]
+        rho = _spearman([tj[t] for t in common], [sj[t] for t in common]) if common else float("nan")
+        c["task_rank_corr_step"] = rho
+        f = lambda v, p=1: "崩溃" if v is None else f"{v:.{p}f}"
+        pct = lambda v: "" if v is None else f"{v:+.1f}%"
+        rows.append([c["rate"], c["policy"] + ("" if c["touch"] else "（不刷新）"), f(g(c, "real")),
+                     f(g(c, "sim_step")), pct(err(c, "sim_step")), f(g(c, "sim_fluid")), pct(err(c, "sim_fluid")),
+                     f(g(c, "sim_placeholder")), pct(err(c, "sim_placeholder")),
+                     f(g(c, "real", "cache_hit_rate"), 3), f(g(c, "sim_step", "cache_hit_rate"), 3),
+                     f(g(c, "real", "jct_p99")), f(g(c, "sim_step", "jct_p99")),
+                     r.get("touches", ""), f(100 * r["cached_lost_share"], 2) + "%" if "cached_lost_share" in r else "",
+                     f(rho, 2)])
+        if c["touch"]:
+            per_rate.setdefault(c["rate"], []).append(c)
+    rank_rows, agree = [], []
+    base = cfg.get("relative_to", "continuum")
+    for rate, cs in per_rate.items():
+        ok = [c for c in cs if g(c, "real") is not None]
+        ref = next((c for c in ok if c["policy"] == base), None)
+        for which in ("sim_step", "sim_fluid", "sim_placeholder"):
+            both = [c for c in ok if g(c, which) is not None]
+            rho = _spearman([g(c, "real") for c in both], [g(c, which) for c in both])
+            agree.append({"rate": rate, "sim": which, "policy_rank_corr": rho, "n": len(both)})
+        for c in ok:
+            if ref is None or c is ref:
+                continue
+            rel = lambda which: (100.0 * (g(c, which) - g(ref, which)) / g(ref, which)
+                                 if g(c, which) is not None and g(ref, which) is not None else None)
+            rank_rows.append([rate, c["policy"], *("" if rel(w) is None else f"{rel(w):+.1f}%"
+                                                   for w in ("real", "sim_step", "sim_fluid", "sim_placeholder"))])
+    errs = {w: [abs(err(c, w)) for c in results if c["touch"] and err(c, w) is not None]
+            for w in ("sim_step", "sim_fluid", "sim_placeholder")}
+    mean_abs = {w: (sum(v) / len(v) if v else None) for w, v in errs.items()}
+    ctx.metrics.update(cells=[{k: v for k, v in c.items()} for c in results], policy_rank=agree,
+                       mean_abs_err_pct=mean_abs,
+                       headline={"metric": "步进模型对真机平均完成时间的平均绝对误差(%)", "value": mean_abs["sim_step"],
+                                 "baseline": "占位标定的误差(%)", "baseline_value": mean_abs["sim_placeholder"],
+                                 "verdict": f"{len(errs['sim_step'])} 个格子"})
+    fa = lambda v: "无" if v is None else f"{v:.1f}%"
+    summary = [
+        f"# F_fidelity 种子 {ctx.seed}：模拟器与真机对照", "",
+        f"标定 `{cal.name}`，{cfg.get('split', 'evolve')} 集循环取 {n} 个任务，到达种子 {ctx.seed}。"
+        "每个格子是同一份负载、同一个策略文件。时间单位为秒。", "",
+        f"平均完成时间的平均绝对误差：步进模型 {fa(mean_abs['sim_step'])}，"
+        f"真机参数加原引擎模型 {fa(mean_abs['sim_fluid'])}，占位标定 {fa(mean_abs['sim_placeholder'])}。", "",
+        _table(["到达率", "策略", "真机", "步进模型", "误差", "原模型+真机参数", "误差", "占位标定", "误差",
+                "真机命中率", "步进命中率", "真机 p99", "步进 p99", "刷新次数", "记账命中但引擎未命中", "逐任务排序相关"], rows), "",
+        f"## 相对 {base} 的差距（负数更快）", "",
+        _table(["到达率", "策略", "真机", "步进模型", "原模型+真机参数", "占位标定"], rank_rows), "",
+        "## 策略排序与真机的一致程度（秩相关，1 为完全一致）", "",
+        _table(["到达率", "模拟器", "秩相关", "策略数"], [[a["rate"], a["sim"], a["policy_rank_corr"], a["n"]] for a in agree]), "",
+    ]
+    ctx.save_text("summary.md", "\n".join(summary) + "\n")

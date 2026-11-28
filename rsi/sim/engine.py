@@ -3,8 +3,13 @@
 模型：
   * 显存里只有一份 KV 预算。运行中的调用按 (输入+输出) token 预留；工具等待或排队中的任务
     按其保留的缓存 token 占用。
-  * 连续批处理：运行中的请求数为 n 时，每个请求的 decode 速度查标定表；prefill 速度在同时
-    prefill 的请求之间均分。每个请求先 prefill 未命中的 token，再 decode。
+  * 连续批处理，两种引擎模型（由标定文件的 engine_model 字段选）：
+      fluid：运行中的请求数为 n 时，每个请求的 decode 速度查标定表；prefill 速度在同时 prefill 的请求
+             之间均分；prefill 与 decode 互不影响。这是上真机之前的假设。
+      step ：照真机引擎一步一步算。有请求在 prefill 时，每一步所有 decode 中的请求只出 1 个 token，
+             prefill 按启动顺序先来先算、每步最多 step_tokens 个 token；这一步的耗时是两部分之和。
+             所以 prefill 会挡住所有人的 decode。
+    每个请求先 prefill 未命中的 token，再 decode。
   * 缓存只有“在显存”和“已丢弃”两种状态。需要显存时按 LRU 挤掉没被钉住的缓存。
   * 排队：每次调度按 policy.priority 升序扫描队列，能放进显存的就启动（允许越过放不下的）。
   * 死锁保护：没有任何请求在运行、队列非空且都放不下时，强制挤掉被钉住的缓存（计入
@@ -38,7 +43,7 @@ class _Prog:
     __slots__ = ("idx", "task_id", "arrival", "turns", "k", "res", "pinned_until", "last_use",
                  "state", "context", "last_tool", "last_args", "history", "attained", "enq",
                  "wait", "start", "prefill_rem", "decode_rem", "in_prefill", "pending",
-                 "uncached", "recomputed", "jct")
+                 "uncached", "recomputed", "jct", "pos")
 
 
 def _pct(sorted_vals: list[float], q: float) -> float:
@@ -243,6 +248,7 @@ class Simulator:
         p.uncached = tin - usable
         p.recomputed = max(0, prefix - usable)
         p.prefill_rem = float(max(p.uncached, 1))
+        p.pos = float(usable)
         p.decode_rem = float(max(tout, 1))
         p.in_prefill = True
         self.n_prefill += 1
@@ -294,6 +300,10 @@ class Simulator:
     def run(self) -> dict:
         for p in self.progs:
             self._push(p.arrival, ARRIVE, p)
+        if self.cal.engine_model == "step":
+            return self._run_step()
+        if self.cal.engine_model != "fluid":
+            raise SimError(f"unknown engine model {self.cal.engine_model!r}")
         heap, running = self.heap, self.running
         ptps = self.cal.prefill_tps
         while heap or running:
@@ -342,6 +352,99 @@ class Simulator:
                 else:
                     who.decode_rem = 0.0
                     self._turn_complete(who)
+            self._schedule()
+        if any(p.state != S_DONE for p in self.progs):
+            raise SimError("simulation ended with unfinished tasks")
+        return self._metrics()
+
+    def _drain(self) -> None:
+        heap = self.heap
+        while heap and heap[0][0] <= self.now:
+            _, _, kind, idx = heapq.heappop(heap)
+            p = self.progs[idx]
+            if kind == ARRIVE:
+                self._enqueue(p)
+            elif kind == TOOL_DONE:
+                self._tool_done(p)
+
+    def _prefill_done(self, p: _Prog) -> None:
+        p.in_prefill = False
+        p.prefill_rem = 0.0
+        self.n_prefill -= 1
+        wall = self.now - p.start
+        self.prefill_time += wall
+        if p.uncached > 0:
+            self.recompute_time += wall * p.recomputed / p.uncached
+
+    def _run_step(self) -> dict:
+        cal = self.cal
+        heap, running = self.heap, self.running
+        B, t0, pa, pb = cal.step_tokens, cal.step_overhead, cal.prefill_a, cal.prefill_b
+        d0, d1, d2 = cal.decode_d0, cal.decode_d1, cal.decode_d2
+        while heap or running:
+            if self.now > self.time_limit:
+                raise PolicyError(f"collapse: simulated time exceeded {self.time_limit:.0f}s with unfinished tasks")
+            if self.used > self.mem_peak:
+                self.mem_peak = self.used
+            if not running:
+                t = heap[0][0]
+                self.mem_integral += self.used * (t - self.now)
+                self.now = t
+                self._drain()
+                self._schedule()
+                continue
+            dec = [p for p in running if not p.in_prefill]
+            step = d0 + d1 * len(dec) + d2 * sum(p.res for p in dec) if dec else 0.0
+            if self.n_prefill:
+                # 一步：decode 的请求各出 1 个 token，剩下的额度按启动顺序给 prefill
+                budget = B - len(dec)
+                fin = []
+                dt = t0 + step
+                for p in running:
+                    if not p.in_prefill:
+                        continue
+                    if budget <= 0:
+                        break
+                    c = p.prefill_rem if p.prefill_rem <= budget else float(budget)
+                    pos = p.pos
+                    dt += pa * c + pb * ((pos + c) * (pos + c) - pos * pos)
+                    p.pos = pos + c
+                    p.prefill_rem -= c
+                    budget -= c
+                    if p.prefill_rem <= 0:
+                        fin.append(p)
+                self.mem_integral += self.used * dt
+                self.now += dt
+                for p in fin:                    # prefill 结束的那一步同时出第一个 token
+                    self._prefill_done(p)
+                    p.decode_rem -= 1.0
+                    if p.decode_rem <= 0:
+                        self._turn_complete(p)
+                for p in dec:
+                    p.decode_rem -= 1.0
+                    if p.decode_rem <= 0:
+                        self._turn_complete(p)
+            else:
+                # 没有 prefill：所有请求以同一速度 decode，直接跳到最近的结束或外部事件
+                m = min(p.decode_rem for p in dec)
+                t_int = self.now + m * step
+                t_ext = heap[0][0] if heap else INF
+                if t_ext < t_int:
+                    k = math.ceil((t_ext - self.now) / step - 1e-9)      # 引擎只在两步之间接新请求
+                    if k < 1:
+                        k = 1
+                    if k > m:
+                        k = m
+                else:
+                    k = m
+                dt = k * step
+                self.mem_integral += self.used * dt
+                self.now += dt
+                for p in dec:
+                    p.decode_rem -= k
+                    if p.decode_rem <= 1e-9:
+                        self._turn_complete(p)
+            self._drain()
             self._schedule()
         if any(p.state != S_DONE for p in self.progs):
             raise SimError("simulation ended with unfinished tasks")

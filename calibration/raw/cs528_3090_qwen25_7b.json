@@ -1,0 +1,322 @@
+{
+ "started": "2026-11-29 01:14:50",
+ "gpu_apps": "4156027, 21786 MiB, VLLM::EngineCore",
+ "engine": {
+  "cfg__block_size_resolved": "True",
+  "cfg_block_size": "16",
+  "cfg_cache_dtype": "auto",
+  "cfg_calculate_kv_scales": "False",
+  "cfg_enable_prefix_caching": "True",
+  "cfg_engine": "0",
+  "cfg_gpu_memory_utilization": "0.92",
+  "cfg_hash_block_size": "None",
+  "cfg_is_attention_free": "False",
+  "cfg_kv_cache_dtype_skip_layers": "[]",
+  "cfg_kv_cache_memory_bytes": "None",
+  "cfg_kv_offloading_backend": "native",
+  "cfg_kv_offloading_size": "None",
+  "cfg_kv_sharing_fast_prefill": "False",
+  "cfg_mamba_block_size": "None",
+  "cfg_mamba_cache_dtype": "auto",
+  "cfg_mamba_cache_mode": "none",
+  "cfg_mamba_page_size_padded": "None",
+  "cfg_mamba_ssm_cache_dtype": "auto",
+  "cfg_num_cpu_blocks": "None",
+  "cfg_num_gpu_blocks": "7162",
+  "cfg_num_gpu_blocks_override": "None",
+  "cfg_prefix_caching_hash_algo": "sha256",
+  "cfg_sliding_window": "None",
+  "cfg_user_specified_block_size": "False",
+  "cfg_user_specified_mamba_block_size": "False"
+ },
+ "prefill_single": [
+  {
+   "n": 500,
+   "ttft": 0.14520817599259317,
+   "cached": 0
+  },
+  {
+   "n": 500,
+   "ttft": 0.14461641304660589,
+   "cached": 0
+  },
+  {
+   "n": 1000,
+   "ttft": 0.20968188100960106,
+   "cached": 0
+  },
+  {
+   "n": 1000,
+   "ttft": 0.20899655891116709,
+   "cached": 0
+  },
+  {
+   "n": 2000,
+   "ttft": 0.4027929229196161,
+   "cached": 0
+  },
+  {
+   "n": 2000,
+   "ttft": 0.4028323299717158,
+   "cached": 0
+  },
+  {
+   "n": 4000,
+   "ttft": 0.8277360229985788,
+   "cached": 0
+  },
+  {
+   "n": 4000,
+   "ttft": 0.8284140910254791,
+   "cached": 0
+  },
+  {
+   "n": 8000,
+   "ttft": 1.75017822207883,
+   "cached": 0
+  },
+  {
+   "n": 8000,
+   "ttft": 1.7513860809849575,
+   "cached": 0
+  },
+  {
+   "n": 12000,
+   "ttft": 2.758102623047307,
+   "cached": 0
+  },
+  {
+   "n": 12000,
+   "ttft": 2.77345833403524,
+   "cached": 0
+  },
+  {
+   "n": 16000,
+   "ttft": 3.904220395023003,
+   "cached": 0
+  },
+  {
+   "n": 16000,
+   "ttft": 3.9199273660779,
+   "cached": 0
+  }
+ ],
+ "prefill_incr": [
+  {
+   "prefix": 4000,
+   "n": 1000,
+   "ttft": 0.24506065307650715,
+   "cached": 4000
+  },
+  {
+   "prefix": 8000,
+   "n": 1000,
+   "ttft": 0.275186329963617,
+   "cached": 8000
+  },
+  {
+   "prefix": 8000,
+   "n": 4000,
+   "ttft": 1.0653322659200057,
+   "cached": 8000
+  },
+  {
+   "prefix": 14000,
+   "n": 1000,
+   "ttft": 0.3212343950290233,
+   "cached": 14000
+  },
+  {
+   "prefix": 14000,
+   "n": 2000,
+   "ttft": 0.6098261600127444,
+   "cached": 14000
+  }
+ ],
+ "decode_ctx": [
+  {
+   "ctx": 500,
+   "tps": 51.403743252907496
+  },
+  {
+   "ctx": 4000,
+   "tps": 50.56354403363809
+  },
+  {
+   "ctx": 8000,
+   "tps": 49.622266587408724
+  },
+  {
+   "ctx": 16000,
+   "tps": 47.89876321479419
+  }
+ ],
+ "decode_conc": [
+  {
+   "ctx": 1000,
+   "n": 1,
+   "tps_per_req": 51.3884581135863,
+   "window": 3.8724648939678445
+  },
+  {
+   "ctx": 1000,
+   "n": 2,
+   "tps_per_req": 51.77268196131234,
+   "window": 3.8244107220089063
+  },
+  {
+   "ctx": 1000,
+   "n": 4,
+   "tps_per_req": 50.920879762372046,
+   "window": 3.868746983935125
+  },
+  {
+   "ctx": 1000,
+   "n": 8,
+   "tps_per_req": 49.411366403595416,
+   "window": 3.951519947964698
+  },
+  {
+   "ctx": 1000,
+   "n": 16,
+   "tps_per_req": 46.91410639424374,
+   "window": 4.072602351079695
+  },
+  {
+   "ctx": 1000,
+   "n": 24,
+   "tps_per_req": 47.01046099620523,
+   "window": 3.988473969977349
+  },
+  {
+   "ctx": 1000,
+   "n": 32,
+   "tps_per_req": 44.18400376208813,
+   "window": 4.149550389032811
+  },
+  {
+   "ctx": 3000,
+   "n": 1,
+   "tps_per_req": 50.66787552048557,
+   "window": 3.927537871990353
+  },
+  {
+   "ctx": 3000,
+   "n": 2,
+   "tps_per_req": 50.26941751694975,
+   "window": 3.9288300870684907
+  },
+  {
+   "ctx": 3000,
+   "n": 4,
+   "tps_per_req": 49.22261664014678,
+   "window": 3.9666725039714947
+  },
+  {
+   "ctx": 3000,
+   "n": 8,
+   "tps_per_req": 46.86350972294046,
+   "window": 4.022319308016449
+  },
+  {
+   "ctx": 3000,
+   "n": 16,
+   "tps_per_req": 42.31442264801615,
+   "window": 4.160815367009491
+  },
+  {
+   "ctx": 3000,
+   "n": 24,
+   "tps_per_req": 39.94533717547777,
+   "window": 4.116041528061032
+  }
+ ],
+ "prefill_conc": [
+  {
+   "k": 2,
+   "n": 4000,
+   "ends": [
+    0.851439644000493,
+    1.6955260729882866
+   ]
+  },
+  {
+   "k": 4,
+   "n": 4000,
+   "ends": [
+    0.8661662359954789,
+    1.7301004810724407,
+    2.5884055100614205,
+    3.3744070280808955
+   ]
+  },
+  {
+   "k": 8,
+   "n": 4000,
+   "ends": [
+    0.8785945090930909,
+    1.7405224910471588,
+    2.601327688083984,
+    3.4604529780335724,
+    4.322258263011463,
+    5.179352906066924,
+    6.046194310998544,
+    6.756778477109037
+   ]
+  }
+ ],
+ "interference": [
+  {
+   "decoders": 4,
+   "prefill_tokens": 8000,
+   "prefill_ttft": 1.847331837983802,
+   "dec_tps_before": 50.724672610543585,
+   "dec_tps_during": 2.8419366201850917,
+   "step_gaps": [
+    0.409,
+    0.446,
+    0.476,
+    0.488
+   ]
+  },
+  {
+   "decoders": 8,
+   "prefill_tokens": 8000,
+   "prefill_ttft": 1.8601313419640064,
+   "dec_tps_before": 49.9438769747523,
+   "dec_tps_during": 2.755181789791685,
+   "step_gaps": [
+    0.415,
+    0.444,
+    0.474,
+    0.489
+   ]
+  },
+  {
+   "decoders": 8,
+   "prefill_tokens": 2000,
+   "prefill_ttft": 0.45335250394418836,
+   "dec_tps_before": 49.63740283378573,
+   "dec_tps_during": 5.514472685713393,
+   "step_gaps": [
+    0.415
+   ]
+  },
+  {
+   "decoders": 16,
+   "prefill_tokens": 8000,
+   "prefill_ttft": 1.888662738027051,
+   "dec_tps_before": 47.20415976842026,
+   "dec_tps_during": 3.276127534799375,
+   "step_gaps": [
+    0.42,
+    0.45,
+    0.481,
+    0.494
+   ]
+  }
+ ],
+ "gpu_apps_end": "4156027, 21786 MiB, VLLM::EngineCore",
+ "gpu": "NVIDIA GeForce RTX 3090, 24576 MiB",
+ "model_name": "qwen3-qwen2.5-7b-instruct"
+}

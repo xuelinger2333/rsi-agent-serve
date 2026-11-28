@@ -1,0 +1,21 @@
+title: 模拟器与真机对照（Q3）
+# 需要本地 vLLM 已启动：scripts/serve_vllm.sh start
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+old_calibration: calibration/placeholder_3090_7b.yaml
+split: evolve
+# 真机回放按真实时间进行：80 个任务在 0.08 任务/秒下约 17 分钟到达完，加上收尾
+n_tasks: 80
+rates: [0.08, 0.11]
+collapse_s: 5400          # 一次回放超过这个时长仍未结束就判为崩溃
+policies:
+  vllm_default: vllm_default
+  continuum: continuum_fitted
+  tuned: policies/evolved/A_tuned_s2.py
+  greedy: policies/evolved/A_greedy_s2.py
+relative_to: continuum
+no_touch: [continuum]     # 这些策略另外各跑一次“不刷新缓存”，看引擎自己的淘汰顺序造成多大差别
+smoke:
+  n_tasks: 12
+  rates: [0.13]
+  policies: {vllm_default: vllm_default, greedy: policies/evolved/A_greedy_s2.py}
+  no_touch: []
