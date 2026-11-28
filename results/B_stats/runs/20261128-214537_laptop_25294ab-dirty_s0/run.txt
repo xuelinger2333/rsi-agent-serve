@@ -1,0 +1,6 @@
+[    0.2s] run 20261128-214537_laptop_25294ab-dirty_s0 -> results\B_stats\runs\20261128-214537_laptop_25294ab-dirty_s0
+[   99.1s] no_drift: continuum=228.9, continuum_online=225.1, oracle=167.9
+[  190.2s] tool_slow: continuum=547.3, continuum_online=550.8, oracle=539.7
+[  228.6s] workload_switch: continuum=22.7, continuum_online=23.5, oracle=19.8
+[  328.8s] burst: continuum=484.5, continuum_online=509.8, oracle=357.9
+[  328.8s] done

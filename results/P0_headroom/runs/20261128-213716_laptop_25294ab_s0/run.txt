@@ -1,0 +1,6 @@
+[    0.2s] run 20261128-213716_laptop_25294ab_s0 -> results\P0_headroom\runs\20261128-213716_laptop_25294ab_s0
+[   38.3s] rate=0.1: tuned=150.6s known_gap=0.2% cap=2.2% -> 没有空间
+[  132.9s] rate=0.13: tuned=172.3s known_gap=4.2% cap=10.5% -> 不确定
+[  274.8s] rate=0.16: tuned=264.0s known_gap=4.8% cap=39.7% -> 不确定
+[  500.3s] rate=0.2: tuned=424.2s known_gap=1.1% cap=62.1% -> 不确定
+[  500.3s] done

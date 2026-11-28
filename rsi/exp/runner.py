@@ -68,7 +68,7 @@ class RunContext:
         self.exp_id, self.seed, self.smoke, self.unseal = exp_id, seed, smoke, unseal
         self.cfg = load_config(exp_id, smoke, overrides)
         sha = _git("rev-parse", "--short=7", "HEAD") or "nogit"
-        dirty = bool(_git("status", "--porcelain", "--untracked-files=no"))
+        dirty = bool(_git("status", "--porcelain", "--untracked-files=no", "--", ".", ":!results"))
         self.run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{machine_name()}_{sha}{'-dirty' if dirty else ''}_s{seed}"
         base = RESULTS_DIR / "_scratch" if smoke else RESULTS_DIR
         self.resumed = bool(resume)

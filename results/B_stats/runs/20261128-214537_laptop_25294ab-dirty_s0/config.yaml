@@ -1,0 +1,23 @@
+calibration: calibration/placeholder_3090_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 B：负载漂移时在线统计量是否有用（Q4）
+n_tasks: 400
+rate: 0.13
+arrival_seeds: 3
+slow_tools:
+- bash
+- run_tests
+slow_factor: 5.0
+burst_rate: 0.2
+oracle_holds:
+- 2
+- 5
+- 10
+- 20
+- 40
+- 80
+- 1000000000
