@@ -8,8 +8,9 @@ import statistics
 
 from rsi.baselines.build import baseline, fit_continuum, sample_parametric, tune_continuum, tune_oracle
 from rsi.eval.scoring import EvalSpec, evaluate
+from rsi.paths import resolve as resolve_path
 from rsi.exp.runner import RunContext, experiment
-from rsi.paths import BASELINE_DIR
+from rsi.paths import BASELINE_DIR, RESULTS_DIR as ROOT_RESULTS
 from rsi.policies.loader import render_with_params
 from rsi.traces.io import tool_stats
 
@@ -233,20 +234,24 @@ def a_offline(ctx: RunContext) -> None:
     if llm.available():
         system = system_prompt(ctx.calib, tstats, stats_enabled=False)
         ctx.save_text("archive/system_prompt.txt", system)
-        arms["oneshot"] = restored("oneshot", 1) or (rescore("oneshot") if reused.get("oneshot") else None)
-        if not arms["oneshot"]:
+        want = cfg.get("llm_arms") or ["oneshot", "best_of_n", "evolve", "greedy"]     # 只跑其中几个方案以省钱
+        if "oneshot" in want:
+            arms["oneshot"] = restored("oneshot", 1) or (rescore("oneshot") if reused.get("oneshot") else None)
+        if "oneshot" in want and not arms["oneshot"]:
             ctx.log("oneshot")
             arms["oneshot"] = search.llm_samples(system, cont_src, ref_rec["feedback"], 1, "oneshot", cfg["temperature"])
-        arms["best_of_n"] = restored("best_of_n", budget) or (rescore("best_of_n") if reused.get("best_of_n") else None)
-        if not arms["best_of_n"]:
+        if "best_of_n" in want:
+            arms["best_of_n"] = restored("best_of_n", budget) or (rescore("best_of_n") if reused.get("best_of_n") else None)
+        if "best_of_n" in want and not arms["best_of_n"]:
             ctx.log(f"best_of_n: {budget} samples")
             arms["best_of_n"] = search.llm_samples(system, cont_src, ref_rec["feedback"], budget, "best_of_n", cfg["temperature"])
-        arms["evolve"] = restored("evolve", budget, final="evolve_final")
-        if not arms["evolve"]:
+        if "evolve" in want:
+            arms["evolve"] = restored("evolve", budget, final="evolve_final")
+        if "evolve" in want and not arms["evolve"]:
             ctx.log(f"evolve: {budget} iterations")
             arms["evolve"] = search.openevolve_search(system, cont_src, budget, ctx.seed, arch,
                                                       temperature=cfg["temperature"], parallel=cfg.get("parallel", 4))
-        if cfg.get("greedy", True):
+        if "greedy" in want:
             arms["greedy"] = restored("greedy", budget)
             if not arms["greedy"]:
                 ctx.log(f"greedy: {budget} small-step iterations")
@@ -306,11 +311,12 @@ def a_offline(ctx: RunContext) -> None:
     usage = llm.usage_summary(llm_log)
     cost = usage.get("cost_cny") if usage["calls"] and not llm.is_fake() else None
 
-    main = "evolve" if table.get("evolve", {}).get("found_valid") else None
+    main = next((a for a in ("evolve", "greedy") if table.get(a, {}).get("found_valid")), None)
     if main:
         d = table[main]["select_vs_tuned_pct"]
-        verdict = ("进化胜过调参" if d <= -5 else "进化略好于调参" if d < 0 else "进化没有胜过调参") + "（select 集，单个种子）"
-        head = {"metric": "进化策略在 select 集上的平均完成时间(秒)", "value": table[main]["select_jct"],
+        verdict = (f"{main} " + ("胜过调参" if d <= -5 else "略好于调参" if d < 0 else "没有胜过调参")
+                   + f"（{d:+.1f}%，select 集，单个种子）")
+        head = {"metric": f"{main} 策略在 select 集上的平均完成时间(秒)", "value": table[main]["select_jct"],
                 "baseline": "continuum_tuned", "baseline_value": tuned["select_jct"], "delta_pct": d, "verdict": verdict}
     else:
         best_name = min((n for n, r in table.items() if r["found_valid"]), key=lambda n: table[n]["select_jct"])
@@ -349,7 +355,7 @@ def a_offline(ctx: RunContext) -> None:
         summary += [f"oneshot 和 best_of_n 的候选沿用自 `{reuse_id}`（同一模型当时生成），本次只在评分规则版本 2 下重新评分，没有重新调用大模型。", ""]
     ctx.save_text("summary.md", "\n".join(summary) + "\n")
     if main:
-        shutil.copyfile(ctx.dir / "policies" / "evolve.py", ctx.dir / "best_policy.py")
+        shutil.copyfile(ctx.dir / "policies" / f"{main}.py", ctx.dir / "best_policy.py")
     for p in (evals_log, llm_log):            # 日志压缩后保留
         if p.exists():
             with open(p, "rb") as src_f, gzip.open(str(p) + ".gz", "wb") as dst:
@@ -399,6 +405,10 @@ def b_stats(ctx: RunContext) -> None:
             # 理想策略的几个旋钮按场景网格搜索，取漂移后成绩最好的一组
             "oracle": [(baseline("oracle", {"max_hold": h, "prio_mode": pm, "protect_on_arrival": poa}), False, True)
                        for h, pm, poa in itertools.product(cfg["oracle_holds"], ["prog_fcfs", "las"], [True, False])]}
+    from rsi.policies.loader import load_policy
+    extra = cfg.get("extra_policies") or {}          # 名字 -> 策略文件：阶段 A 得到的静态策略，不读写 stats
+    for name, path in extra.items():
+        pols[name] = [(load_policy(resolve_path(path)), False, False)]
     scenarios = ["no_drift", "tool_slow", "workload_switch", "burst"]
     res: dict = {}
     for sc in scenarios:
@@ -426,15 +436,18 @@ def b_stats(ctx: RunContext) -> None:
         c, o, orc = res[sc]["continuum"], res[sc]["continuum_online"], res[sc]["oracle"]
         res[sc]["online_vs_static_pct"] = 100 * (o["post_jct"] / c["post_jct"] - 1)
         res[sc]["oracle_vs_static_pct"] = 100 * (orc["post_jct"] / c["post_jct"] - 1)
+        for name in extra:
+            res[sc][f"{name}_vs_static_pct"] = 100 * (res[sc][name]["post_jct"] / c["post_jct"] - 1)
         rows.append([sc, c["pre_jct"], c["post_jct"], o["post_jct"], orc["post_jct"],
-                     res[sc]["online_vs_static_pct"], res[sc]["oracle_vs_static_pct"]])
+                     res[sc]["online_vs_static_pct"], res[sc]["oracle_vs_static_pct"]]
+                    + [res[sc][f"{name}_vs_static_pct"] for name in extra])
     d = res["tool_slow"]["online_vs_static_pct"]
     helped = [sc for sc in scenarios[1:] if res[sc]["online_vs_static_pct"] <= -5]
     ctx.metrics = {
         "headline": {"metric": "工具变慢后，在线版本的漂移后完成时间(秒)", "value": res["tool_slow"]["continuum_online"]["post_jct"],
                      "baseline": "continuum（固定）", "baseline_value": res["tool_slow"]["continuum"]["post_jct"],
                      "delta_pct": d,
-                     "verdict": f"在线统计在 {len(helped)}/3 个漂移场景里改善 ≥5%" + (f"（{'、'.join(helped)}）" if helped else "") + "；仅人写策略"},
+                     "verdict": f"在线统计在 {len(helped)}/3 个漂移场景里改善 ≥5%" + (f"（{'、'.join(helped)}）" if helped else "") + ("" if extra else "；仅人写策略")},
         "scenarios": res, "arrival_seeds": seeds,
     }
     ctx.save_text("summary.md", "\n".join([
@@ -443,9 +456,126 @@ def b_stats(ctx: RunContext) -> None:
         + f"；每次模拟 {n} 个任务，到达率 {rate}/s，漂移发生在第 {half} 个任务到达时；{len(seeds)} 个到达种子。", "",
         f"**结论：{ctx.metrics['headline']['verdict']}**", "",
         "平均任务完成时间（秒）：", "",
-        _table(["场景", "固定策略·漂移前", "固定策略·漂移后", "在线版本·漂移后", "理想策略·漂移后", "在线对固定%", "理想对固定%"], rows), "",
+        _table(["场景", "固定策略·漂移前", "固定策略·漂移后", "在线版本·漂移后", "理想策略·漂移后", "在线对固定%", "理想对固定%"] + [f"{n}对固定%" for n in extra], rows), "",
         f"- tool_slow：{cfg['slow_tools']} 的耗时乘以 {cfg['slow_factor']}；workload_switch：后半段换成 drift 集的函数调用任务；"
         f"burst：到达率从 {rate} 跳到 {cfg['burst_rate']}。",
         "- 理想策略知道工具真实耗时，旋钮按场景网格搜索后取最好的一组；它的规则是人写的启发式，只是知情参考线，不是上限。",
-        "- 这次只比较了人写的策略；进化出的策略在配置大模型后加入。",
+        ("- 额外策略：" + "；".join(f"`{k}` = `{v}`" for k, v in extra.items()) + "。它们是阶段 A 得到的静态策略，不使用在线统计。"
+         if extra else "- 这次只比较了人写的策略。"),
     ]) + "\n")
+
+
+@experiment("D_meta")
+def d_meta(ctx: RunContext) -> None:
+    """阶段 D（最小版）：把一次失败的搜索的原始记录交给大模型，看它能不能自己诊断并提出改搜索方式（Q5）。
+
+    材料取自评分规则版本 1 下的一次 A_offline 运行：搜索设置的文字描述、各方案的结果、无效原因分布、
+    完成时间分布、参考策略和几个随机候选的评估反馈。不给任何人工分析的结论。
+    模型独立回答 n_samples 次。是否提出了后来实际起作用的三项修改，由人读回复后判定，写在实验目录的 README 里。
+    """
+    import glob
+    import gzip
+    import json
+    import os
+
+    from rsi.evolve import llm
+    from rsi.evolve.evaluator import context, feedback_text
+    from rsi.eval.scoring import evaluate as score
+    from rsi.policies.loader import load_source
+
+    cfg = ctx.cfg
+    src_dir = ctx.dir.parents[2] / "A_offline" / "runs" / cfg["source_run"]
+    if ctx.smoke:
+        src_dir = ROOT_RESULTS / "A_offline" / "runs" / cfg["source_run"]
+    rows = [json.loads(l) for l in gzip.open(src_dir / "archive" / "evals.jsonl.gz", "rt", encoding="utf-8")]
+    ref_jct = next(r for r in rows if r["arm"] == "continuum")["jct_mean"]
+    system_inner = (src_dir / "archive" / "system_prompt.txt").read_text(encoding="utf-8")
+    os.environ["RSI_EVAL_CONTEXT"] = str(src_dir / "archive" / "eval_context.json")
+    os.environ["RSI_LLM_LOG"] = str(ctx.dir / "llm_io.jsonl")
+    os.environ["RSI_LLM_BUDGET_CNY"] = str(cfg.get("llm_budget_cny", 0.5))
+    st = context()
+
+    lines = ["| arm | candidates | ran | valid | best valid JCT vs reference | raw JCT / reference (all that ran): min, p10, median, p90 | invalid reasons (count of candidates) |", "|---|---|---|---|---|---|---|"]
+    for arm in ("continuum_tuned", "random_search", "best_of_n", "evolve"):
+        ev = [r for r in rows if r["arm"] == arm]
+        ran = sorted(r["jct_mean"] / ref_jct for r in ev if r.get("jct_mean"))
+        valid = [r["jct_mean"] / ref_jct for r in ev if r["valid"]]
+        q = lambda p: ran[int(p * (len(ran) - 1))]      # noqa: E731
+        reasons: dict = {}
+        for r in ev:
+            kinds = {x.split(": ")[-2 if x.startswith("rate=") else 0].split(":")[0] for x in (r.get("reasons") or [])}
+            for k in kinds:
+                reasons[k] = reasons.get(k, 0) + 1
+        lines.append(f"| {arm} | {len(ev)} | {len(ran)} | {len(valid)} | "
+                     + (f"{100 * (min(valid) - 1):+.1f}%" if valid else "none valid")
+                     + f" | {ran[0]:.2f}, {q(.1):.2f}, {q(.5):.2f}, {q(.9):.2f} | "
+                     + (", ".join(f"{k}={v}" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])) or "(not recorded)") + " |")
+    table = "\n".join(lines)
+
+    rng = random.Random(f"meta-{ctx.seed}")
+    pool = [r for r in rows if r["arm"] in ("best_of_n", "evolve") and r.get("jct_mean") and not r["valid"]]
+    samples = []
+    for r in rng.sample(pool, cfg["n_candidate_examples"]):
+        res = score(load_source(r["source"]), st["spec"], st["ref"])
+        fb = "\n".join(l for l in feedback_text(res, st["ref"]).splitlines() if not l.startswith("INVALID"))
+        samples.append(f"Candidate from `{r['arm']}` (verdict under the rules in force: INVALID, score 0; reasons: "
+                       + "; ".join((r.get("reasons") or [])[:3]) + f")\n```python\n{r['source']}```\nDiagnostics:\n{fb}")
+    ref_fb = feedback_text(st["ref"], st["ref"])
+
+    packet = f"""You are reviewing an automated search that tried, and failed, to improve a scheduling policy with an LLM.
+Your job is NOT to write a better policy. Your job is to work out why the SEARCH PROCEDURE failed and how to change the
+search procedure and/or the evaluation so that it can succeed.
+
+## What the inner LLM was told (its system prompt, verbatim)
+<<<
+{system_inner}
+>>>
+
+## How the search was run
+- Reference policy: the Continuum-style policy shown to the inner LLM (per-tool ttl fitted offline, FCFS by task).
+- Scoring rules in force: a candidate is INVALID and gets score 0 if, in ANY single simulation run (3 arrival rates x 2 random
+  seeds, 240 tasks each), its p99 completion time exceeds 1.2x the reference's p99 for that run, or the longest queue wait
+  exceeds 20 x max(mean queue wait, 1 second). Valid candidates get score = reference mean JCT / candidate mean JCT.
+- Arms, 100 evaluations each:
+  - continuum_tuned: Bayesian optimisation (TPE) of 5 numeric parameters of the reference policy.
+  - random_search: random samples from a hand-written parametric policy family.
+  - best_of_n: the inner LLM writes 100 independent complete policies from the reference policy plus its feedback.
+  - evolve: OpenEvolve, 100 iterations. Each iteration picks a parent program from a MAP-Elites archive with 3 islands
+    (70% from the archive, 20% from the current island, 10% random), shows the LLM the parent, its feedback and the top
+    programs, and asks for a complete rewrite of the file. Programs are ranked by score.
+
+## Results (JCT = mean job completion time; lower is better; 1.00 = reference)
+{table}
+
+After 100 iterations the evolve arm returned a policy equal to the reference to within 1%.
+
+## Feedback text the reference policy received
+{ref_fb}
+
+## {cfg['n_candidate_examples']} randomly chosen LLM-written candidates with their diagnostics
+{chr(10).join(samples)}
+
+## Your answer
+1. Diagnosis: the most important reasons the search failed, ranked, each tied to specific numbers above.
+2. Proposed changes: up to 5 concrete changes to the search procedure or the evaluation rules (not to the policy), ranked by
+   expected impact. For each: what exactly to change, and what you expect to observe if you are right.
+Be specific and brief (under 500 words in total)."""
+    ctx.save_text("packet.md", packet)
+    replies = []
+    for i in range(cfg["n_samples"]):
+        ctx.log(f"meta sample {i + 1}/{cfg['n_samples']}")
+        replies.append(llm.chat([{"role": "user", "content": packet}], temperature=cfg["temperature"], tag="meta",
+                                max_tokens=1500))
+        ctx.save_text(f"replies/reply_{i + 1}.md", replies[-1])
+    usage = llm.usage_summary(ctx.dir / "llm_io.jsonl")
+    ctx.metrics = {"headline": {"metric": "元诊断回复数", "value": len(replies), "baseline": "", "baseline_value": None,
+                                "delta_pct": None, "verdict": "回复待人工判定，见 results/D_meta/README.md"},
+                   "source_run": cfg["source_run"], "llm": usage,
+                   "llm_model": "fake" if llm.is_fake() else llm.settings()["model"]}
+    ctx.save_text("summary.md", "\n".join([
+        f"# D 元诊断 — {ctx.run_id}", "",
+        f"材料来自 `{cfg['source_run']}`（评分规则版本 1 下失败的那次搜索），见 `packet.md`；模型 {ctx.metrics['llm_model']}，"
+        f"独立回答 {len(replies)} 次，见 `replies/`。", "",
+        f"大模型调用 {usage['calls']} 次，输入 {usage['prompt_tokens']} token，输出 {usage['completion_tokens']} token，"
+        f"估算约 {usage.get('cost_cny', 0):.2f} 元。", "",
+        "判定（是否提出了后来实际起作用的修改）由人读回复后写在 `results/D_meta/README.md`。", ""]))

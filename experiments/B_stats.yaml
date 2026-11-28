@@ -6,6 +6,10 @@ slow_tools: [bash, run_tests]
 slow_factor: 5.0
 burst_rate: 0.20
 oracle_holds: [2, 5, 10, 20, 40, 80, 1000000000]
+# 阶段 A 种子 2 得到的两份静态策略：调参 Continuum 和小步迭代胜出的策略
+extra_policies:
+  tuned: policies/evolved/A_tuned_s2.py
+  greedy: policies/evolved/A_greedy_s2.py
 smoke:
   n_tasks: 160
   arrival_seeds: 1
