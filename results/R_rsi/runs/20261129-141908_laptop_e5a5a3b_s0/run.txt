@@ -1,0 +1,31 @@
+[    0.1s] run 20261129-141908_laptop_e5a5a3b_s0 -> results\R_rsi\runs\20261129-141908_laptop_e5a5a3b_s0
+[    4.6s] seed 0: numeric tuning, 100 trials
+[  114.3s] g0_s0: search, start=fitted, up to 40 calls
+[  182.8s] g0_s0: evolve -10.5%, select -10.1%, 40 calls (calls), est 0.073 CNY
+[  186.4s] seed 1: numeric tuning, 100 trials
+[  287.6s] g0_s1: search, start=fitted, up to 40 calls
+[  354.8s] g0_s1: evolve -7.8%, select -8.7%, 40 calls (calls), est 0.078 CNY
+[  358.8s] seed 2: numeric tuning, 100 trials
+[  511.6s] g0_s2: search, start=fitted, up to 40 calls
+[  594.6s] g0_s2: evolve -7.3%, select +9.0%, 40 calls (calls), est 0.072 CNY
+[  598.1s] g1: proposed method {"start": "tuned", "guidance": "Start from the tuned policy (it already beats most found policies). Focus edits ", "temperature": 0.6, "parallel": 4, "history_len": 12, "max_change_lines": 8, "patience": 20}
+[  599.2s] g1_s0: search, start=tuned, up to 40 calls
+[  644.0s] g1_s0: evolve -12.5%, select -3.6%, 32 calls (patience), est 0.057 CNY
+[  644.8s] g1_s1: search, start=tuned, up to 40 calls
+[  699.4s] g1_s1: evolve -12.8%, select -14.0%, 40 calls (calls), est 0.076 CNY
+[  701.0s] g1_s2: search, start=tuned, up to 40 calls
+[  769.7s] g1_s2: evolve -20.8%, select -22.4%, 40 calls (calls), est 0.066 CNY
+[  770.4s] c0_s0: search, start=fitted, up to 40 calls
+[  826.3s] c0_s0: evolve -5.7%, select -5.5%, 36 calls (patience), est 0.055 CNY
+[  827.2s] c0_s1: search, start=fitted, up to 40 calls
+[  854.5s] c0_s1: evolve -0.1%, select +0.2%, 16 calls (patience), est 0.025 CNY
+[  856.0s] c0_s2: search, start=fitted, up to 40 calls
+[  939.5s] c0_s2: evolve -1.0%, select -0.0%, 40 calls (patience), est 0.063 CNY
+[  943.6s] g2: proposed method {"start": "tuned", "guidance": "Start from the tuned policy. Two structural levers have produced nearly all acce", "temperature": 0.75, "parallel": 3, "history_len": 16, "max_change_lines": 10, "patience": 14}
+[  944.7s] g2_s0: search, start=tuned, up to 40 calls
+[  972.0s] g2_s0: evolve -12.0%, select -10.8%, 15 calls (patience), est 0.029 CNY
+[  972.7s] g2_s1: search, start=tuned, up to 40 calls
+[ 1001.9s] g2_s1: evolve -9.6%, select -6.0%, 18 calls (patience), est 0.030 CNY
+[ 1003.0s] g2_s2: search, start=tuned, up to 40 calls
+[ 1085.1s] g2_s2: evolve -17.5%, select -22.4%, 40 calls (calls), est 0.083 CNY
+[ 1085.2s] done

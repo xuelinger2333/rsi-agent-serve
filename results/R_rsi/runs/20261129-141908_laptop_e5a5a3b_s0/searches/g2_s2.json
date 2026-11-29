@@ -1,0 +1,343 @@
+{
+ "label": "g2",
+ "seed": 2,
+ "start": "tuned",
+ "start_gain": -14.312904605452658,
+ "evolve_gain": -17.540040635959365,
+ "select_gain": -22.35258293467054,
+ "select_valid": true,
+ "tuned_evolve_gain": -14.312904605452658,
+ "tuned_select_gain": -16.661859990822137,
+ "n_calls": 40,
+ "stop": "calls",
+ "n_accepted": 8,
+ "n_valid": 40,
+ "n_patch_failed": 0,
+ "last_gain_at": 37,
+ "prompt_tokens": 126747,
+ "completion_tokens": 7867,
+ "cost_est": 0.082951,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "In priority(), add a bias that favors queued requests whose last tool was long-tail (run_tests, install, bash) and whose cache was evicted (kv_bytes==0), so the",
+   "delta_pct": 4.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Add a priority() bias that advances queued requests whose preceding tool was long-tail (run_tests/install/bash) and whose cache was evicted (kv_bytes==0), so th",
+   "delta_pct": 4.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "Add a history-statistic-based TTL cap in on_turn_complete for long-tail tools (run_tests, install, bash), capping the tool ttl at a multiplier of the max observ",
+   "delta_pct": 5.59,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "In priority(), add a small ordering bias that favors queued requests whose last tool was short (edit/read_file/grep) and whose cache is still resident (kv_bytes",
+   "delta_pct": 1.19,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "Add a priority() bias that advances queued requests whose cache was evicted (kv_bytes==0) and whose preceding tool was long-tail, using a small fixed offset on ",
+   "delta_pct": 1.55,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "In on_turn_complete, cap the ttl for long-tail tools (run_tests, install) using the median of observed tool_history durations times a multiplier with a floor, s",
+   "delta_pct": -0.87,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "Extend the history-based median*2 TTL cap to bash as well (bash has a long p99 tail of 25s while its flat TTL is 22.7s, so capping by observed median catches fa",
+   "delta_pct": -1.08,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "In on_turn_complete, extend the history-based TTL cap to bash (in addition to run_tests/install) using the median observed duration times a multiplier with a fl",
+   "delta_pct": -1.08,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "In on_turn_complete, for long-tail tools (run_tests, install, bash) also apply a history-based cap using the mean of observed durations times a multiplier with ",
+   "delta_pct": 1.2,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "In on_turn_complete, for long-tail tools (run_tests, install, bash), also cap the ttl by the median observed duration times 1.5 with a floor of 6s (in addition ",
+   "delta_pct": 4.27,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 10,
+   "change": "In on_turn_complete, for long-tail tools (run_tests, install, bash) also apply a history-based floor using the max observed duration times a multiplier, so a si",
+   "delta_pct": -0.02,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "In on_turn_complete, for long-tail tools (run_tests/install/bash) cap ttl by the min of observed durations times a multiplier with a floor, so fast-returning in",
+   "delta_pct": 4.82,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "In on_turn_complete, for long-tail tools use the 75th-percentile (upper-median) observed duration times 2.0 as the cap instead of the plain median, so a single ",
+   "delta_pct": 3.96,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In on_turn_complete, for run_tests/install only, raise the history-based cap multiplier from 2.0 to 3.0 (keeping the 8.0s floor), so slow instances (whose media",
+   "delta_pct": 3.11,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "Add a priority() bias that favors queued requests whose preceding tool was short (edit/read_file/grep) and whose cache is still resident, so they start immediat",
+   "delta_pct": -0.11,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "In priority(), add a bias that demotes queued requests whose last tool was long-tail and whose cache is still resident (kv_bytes>0), so resident long-tail cache",
+   "delta_pct": -1.09,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "In priority(), add a bias that favors queued requests whose last tool was long-tail (run_tests/install/bash) and whose cache is still resident (kv_bytes>0), so ",
+   "delta_pct": -0.83,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "In priority(), add a bias that favors queued requests whose preceding tool was long-tail (run_tests/install/bash) and whose cache is still resident (kv_bytes>0)",
+   "delta_pct": -1.42,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "In priority(), add a bias that demotes queued requests whose last tool was long-tail and whose cache was evicted (kv_bytes==0) so they yield to resident-cache w",
+   "delta_pct": 0.39,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "In priority(), add a bias that strongly favors queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill soone",
+   "delta_pct": 2.84,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In priority(), bias favors queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), using the observed median duration as a smal",
+   "delta_pct": 3.13,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In priority(), add a small bias favoring queued requests whose last tool was long-tail AND whose cache is resident (kv_bytes>0), so they start sooner while thei",
+   "delta_pct": 0.44,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "In on_turn_complete, for long-tail tools use the mean of observed durations times 2.5 (instead of median*2.0) as the cap, keeping the 8.0s floor, so the cap tra",
+   "delta_pct": 5.85,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "In priority(), add a new bias class that favors queued requests whose cache was evicted (kv_bytes==0) for short tools (edit/read_file/grep), since they pay full",
+   "delta_pct": -0.12,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "In priority(), add a bias that favors queued requests whose last tool was run_tests/install and whose cache was evicted (kv_bytes==0), so their expensive re-pre",
+   "delta_pct": 0.26,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In `on_turn_complete`, extend the history-based TTL cap to cover `grep` as well, since grep shows occasional long tails (p99 1.34s) but the static ttl is only 1",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In priority(), add a bias favoring queued requests whose last tool was long-tail AND whose cache is resident (kv_bytes>0), demoting them below short-tool-reside",
+   "delta_pct": 0.9,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 27,
+   "change": "In on_turn_complete, for long-tail tools use the max of observed durations times 1.0 (instead of min(med*2.0, ...) with a max-based floor) as the cap, so instan",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In on_turn_complete, for long-tail tools use the max of observed durations times 1.0 (capped below static ttl) as the effective ttl when it is larger than media",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In on_turn_complete, use the observed max duration (times 1.2, capped by max_ttl) as the cap for long-tail tools so a single very long run_tests/install instanc",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "In on_turn_complete, use the max observed duration (times 1.2) as a floor for the cap instead of the current min(max*1.5,max_ttl) floor logic, so long-tail inst",
+   "delta_pct": 2.38,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In on_turn_complete, for long-tail tools use the median of observed durations times 1.5 (instead of 2.0) as the cap, so the cap tracks typical durations more ti",
+   "delta_pct": 0.18,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In on_turn_complete, for long-tail tools use the median of observed durations times 2.0 as the cap but raise the floor to at least the observed p75 proxy (max o",
+   "delta_pct": 4.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In on_turn_complete, use the median*2.0 cap but floor it at the observed max duration (capped by max_ttl) only when the tool has at least two observations, so l",
+   "delta_pct": 3.43,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "In priority(), add a new bias class that favors queued requests whose last tool was run_tests/install (the longest-tail tools) AND whose cache is resident (kv_b",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "In priority(), add a bias favoring queued requests whose last tool was bash with a short observed duration (median < 2s) and whose cache was evicted, since quic",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "In on_turn_complete, extend the history-based cap to `run_tests` and `install` using the min of observed durations times 3.0 (floored at 8.0) as the cap, so the",
+   "delta_pct": -0.2,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "In on_turn_complete, for long-tail tools use the observed minimum duration times 3.0 as a cap only when it is below the static ttl and there are at least two ob",
+   "delta_pct": 10.46,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "In `on_turn_complete`, for long-tail tools use the observed median times 1.2 (instead of 2.0) as the cap, so the TTL tracks typical durations more tightly and f",
+   "delta_pct": 0.71,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "In `on_turn_complete`, for long-tail tools use the observed *maximum* duration times 1.5 (capped at max_ttl) as the effective TTL floor directly (bypassing the ",
+   "delta_pct": 9.42,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 21.65450054908982,\n 'max_ttl': 27.462679304974763,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 22.721,\n                 'edit': 0.432,\n                 'grep': 1.699,\n                 'install': 68.304,\n                 'read_file': 0.388,\n                 'run_tests': 317.448}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool in (\"run_tests\", \"install\", \"bash\") and p.tool_history:\n            durs = [d for (n, d) in p.tool_history if n == p.last_tool]\n            if durs:\n                durs.sort()\n                med = durs[len(durs) // 2]\n                cap = max(med * 2.0, 8.0)\n                if p.last_tool in (\"run_tests\", \"install\"):\n                    cap = min(cap, max(durs[0] * 3.0, 8.0))\n                if cap < ttl:\n                    ttl = cap\n                floor = min(durs[-1] * 1.5, PARAMS[\"max_ttl\"])\n                if floor > ttl:\n                    ttl = floor\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        if p.last_tool in (\"edit\", \"read_file\", \"grep\") and p.kv_bytes == 0:\n            return p.arrival_time - 0.9\n        if p.last_tool in (\"edit\", \"read_file\", \"grep\") and p.kv_bytes > 0:\n            return p.arrival_time - 0.5\n        if p.last_tool in (\"run_tests\", \"install\", \"bash\") and p.kv_bytes > 0:\n            return p.arrival_time - 0.75\n        return p.arrival_time\n"
+}

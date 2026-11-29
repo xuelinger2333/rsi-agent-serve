@@ -1,0 +1,358 @@
+{
+ "label": "c0",
+ "seed": 2,
+ "start": "fitted",
+ "start_gain": 0.0,
+ "evolve_gain": -0.99482399029025,
+ "select_gain": -0.01312436901673708,
+ "select_valid": true,
+ "tuned_evolve_gain": -14.312904605452658,
+ "tuned_select_gain": -16.661859990822137,
+ "n_calls": 40,
+ "stop": "patience",
+ "n_accepted": 2,
+ "n_valid": 34,
+ "n_patch_failed": 0,
+ "last_gain_at": 24,
+ "prompt_tokens": 100620,
+ "completion_tokens": 7667,
+ "cost_est": 0.06329952,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "Cap run_tests TTL at a moderate value (e.g. 40s) so long-running test tools don't pin memory for their full p90, freeing memory for other requests under load.",
+   "delta_pct": 19.64,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Instead of pinning with a fixed per-tool ttl, extend the ttl adaptively based on the observed tool's actual duration history so long-running run_tests tool call",
+   "delta_pct": 4.53,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "For very long-predicted tools (run_tests, install) the full p90 ttl over-pins memory while the tool runs, hurting throughput; cap their ttl and instead protect ",
+   "delta_pct": 1.69,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "Stop pinning caches on arrival (unpin queued requests so they don't block memory while waiting), keeping the tool-based ttl protection during the tool call itse",
+   "delta_pct": 264.63,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3110s vs ref 1257s",
+    "starvation: mean max wait 2470s vs ref 754s"
+   ]
+  },
+  {
+   "i": 4,
+   "change": "Protect queued requests on arrival with the same per-tool TTL (re-arming the pin from enqueue time) so caches of requests stuck in a long queue stay resident th",
+   "delta_pct": null,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "policy_error: on_turn_arrival returned invalid action ('protect', 7.892)"
+   ]
+  },
+  {
+   "i": 5,
+   "change": "Replace per-tool constant TTL with a memory-pressure-aware TTL that shortens protection when GPU memory is nearly full, so long run_tests pins yield under load ",
+   "delta_pct": 13.34,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "Scale the pin TTL down under memory pressure (when GPU free memory is low) so long tool TTLLs don't pin caches while other requests need memory, while keeping f",
+   "delta_pct": 85.85,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1924s vs ref 1257s"
+   ]
+  },
+  {
+   "i": 7,
+   "change": "Lower the run_tests TTL from 84.5s (p90) to ~40s (p75) so long test tools stop pinning memory past the common case, freeing KV for other requests under load.",
+   "delta_pct": 19.64,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "For run_tests (and install), pin with a shorter TTL that covers the common-case p50/p75 rather than p90, since long-running test tools over-pin memory and their",
+   "delta_pct": 6.8,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "On turn arrival, instead of re-arming a full \"protect\" pin (which blocks memory while queued), release the cache so it stays evictable while waiting, relying on",
+   "delta_pct": 264.63,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3110s vs ref 1257s",
+    "starvation: mean max wait 2470s vs ref 754s"
+   ]
+  },
+  {
+   "i": 10,
+   "change": "In `priority`, break ties by attained service (shortest-GPU-time-first within equal arrival order) to reduce head-of-line blocking under load while keeping FCFS",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "When a long-tool cache (run_tests/install) is released at the p90 TTL but the tool is still running (arrival not yet happened, cache still resident is fine) — i",
+   "delta_pct": -0.48,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "Make `priority` give a small boost to requests whose cache is already resident (kv_bytes > 0), so cheap-to-resume requests start first and avoid recomputation u",
+   "delta_pct": 0.76,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In `on_turn_complete`, for very short tools (read_file/edit/grep) release instead of protect, since their caches survive naturally under LRU and pinning them on",
+   "delta_pct": 290.91,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3385s vs ref 1257s",
+    "starvation: mean max wait 2608s vs ref 754s"
+   ]
+  },
+  {
+   "i": 14,
+   "change": "Shorten the run_tests TTL to p75 (~40s) but only when GPU memory is under pressure (gpu_free_bytes below a fraction of total), keeping the p90 TTL when memory i",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "On turn arrival, re-arm the pin only if the cache is actually still resident (kv_bytes > 0), using a short fixed TTL from enqueue time so queued requests keep t",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "Give a small priority boost to requests whose cache is still resident (kv_bytes > 0) so cheap-to-resume turns start first, but keep it small enough not to starv",
+   "delta_pct": 0.54,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "Cap the pin TTL for long tools (run_tests/install) at the p90 (instead of p99) so over-pinning memory under load is reduced while keeping the same short-tool be",
+   "delta_pct": 23.84,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "Scale the run_tests/install TTL down as memory pressure rises (continuous instead of binary), so long test caches release earlier when the GPU is full and keep ",
+   "delta_pct": 1.8,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "Under memory pressure (gpu_free_bytes below a fraction of total), shorten the run_tests TTL to p75 (~40s) instead of the p90 value, so long test-tool pins don't",
+   "delta_pct": 25.41,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In `priority`, add a small aging term based on enqueue_time so requests that have waited long gain priority, reducing the tail/queue-wait component while keepin",
+   "delta_pct": 3.79,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "Give queued requests whose KV cache was evicted a slightly worse priority than cache-resident ones (opposite of the failed boost), so scarce memory isn't wasted",
+   "delta_pct": 0.48,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "Cap the run_tests TTL at p75 (~40s) instead of p90, since run_tests is the dominant cache-miss source under load and its p99 pins hold memory far too long.",
+   "delta_pct": 23.84,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "Give the priority a small aging boost for tasks whose cache is resident but that have already waited a long time in the queue, so long-waiting runs get a chance",
+   "delta_pct": -0.52,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "Lower the run_tests TTL from p99 (84s) to p90 (84.5→ actually use a value between p75 and p90, e.g. 60s) — no wait, that's been tried. Instead: raise the run_te",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "Lower the run_tests TTL from p90 (84.5s) to a value near p75+ (55s) to reduce over-pinning under load, while keeping other tools unchanged.",
+   "delta_pct": 23.78,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "Make `on_turn_arrival` keep \"protect\" only for short-tool caches (edit/read_file/grep), while long-tool caches (bash/run_tests/install) are only \"release\"d on a",
+   "delta_pct": 49.65,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1561s vs ref 1257s"
+   ]
+  },
+  {
+   "i": 27,
+   "change": "Give queued requests whose context is very large a small priority penalty so they don't monopolize memory when they start, while keeping FCFS order for the rest",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In `on_turn_complete`, scale the pin TTL by memory pressure (fraction of KV budget free) so long-tool pins shrink when memory is tight, reducing forced eviction",
+   "delta_pct": 6.88,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In `priority`, replace the fixed 30s age-boost threshold with a dynamic threshold based on queue pressure (deeper queue → smaller threshold), so resident long-w",
+   "delta_pct": 1.54,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "Give the priority a stronger age boost to cache-resident requests that have waited a long time, so long-running tasks resume cheaply and memory isn't wasted on ",
+   "delta_pct": 0.43,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "Lower the run_tests TTL from p90 (84.468s) to p99 (241.21s) so the handful of very long test runs don't get recomputed, since recompute cost under load is small",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In `priority`, make the age boost apply to any long-waiting task (resident or not) so evicted long-context tasks are not starved behind fresh arrivals, avoiding",
+   "delta_pct": 1.69,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In `priority`, only give the age boost to requests that are actually cache-resident (kv_bytes>0) AND waited, and use enqueue_time (queue wait) rather than arriv",
+   "delta_pct": 0.11,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "Make the age-boost threshold and the resident-cache boost proportional to how long the task has already waited relative to its context prefill cost, so only tas",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "Lower run_tests TTL from p99 (84.468s) to p75 (40.05s) so long test pins don't monopolize memory under load, since run_tests has the worst hit rate.",
+   "delta_pct": 18.53,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "Give cache-resident requests a small priority boost based on the predicted remaining tool time (using last_tool_args_len as a proxy for likely soon-resume), so ",
+   "delta_pct": 0.17,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "Make the age boost subtract a small constant instead of a time-proportional term, so a resident long-waiter jumps ahead of fresh arrivals by a bounded amount ra",
+   "delta_pct": 1.4,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "Cap the pin TTL by remaining context-prefill cost ratio so that when memory is very tight, long-tool pins shrink — but instead, make run_tests TTL adaptive to k",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "Make run_tests TTL adaptive on memory pressure: use p90 (84s) when free KV memory is ample, but cap the pin at the p75 (40s) level when the KV budget is heavily",
+   "delta_pct": 19.1,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 5.0,\n 'max_ttl': 60.0,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 7.892,\n                 'edit': 0.165,\n                 'grep': 0.601,\n                 'install': 29.226,\n                 'read_file': 0.144,\n                 'run_tests': 84.468}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        # FCFS by task arrival, small context tiebreak. Long-waiting tasks\n        # whose cache is resident get a mild age boost so they can resume\n        # cheaply instead of waiting behind fresh arrivals.\n        base = p.arrival_time + 1e-3 * p.context_tokens\n        waited = s.now - p.arrival_time\n        if p.kv_bytes > 0 and waited > 30.0:\n            base -= 0.05 * (waited - 30.0)\n        return base\n"
+}

@@ -1,0 +1,25 @@
+{
+ "label": "g2",
+ "from": "g1",
+ "diagnosis": "The tuned start is strong (-8 to -14%), and searches mostly found gains via tool_history-based TTL caps and priority() biases, but many calls were wasted on near-duplicate priority() tweaks that returned ~0% (seeds 0 and 2 show long flat stretches, e.g. calls 20-32 and 24-32). Seed 1 kept improving until call 33, showing the search space isn't exhausted. The guidance over-restricts (bans on on_turn_arrival, bash TTL) and doesn't push toward the productive direction: per-program history caps on long-tail tools plus evicted-cache priority biases. Parallel=4 with history_len=12 causes the LLM to repeat rejected ideas. Raise temperature slightly, tighten guidance toward the two proven structural levers, and reduce wasted calls.",
+ "expect": "Fewer wasted near-duplicate priority() calls and more accepted history-cap / evicted-cache-bias edits, pushing mean best-found below -16% across seeds.",
+ "method": {
+  "start": "tuned",
+  "guidance": "Start from the tuned policy. Two structural levers have produced nearly all accepted gains: (1) per-program tool_history-based TTL caps in on_turn_complete for long-tail tools (run_tests, install, bash) using min/mean/max of observed durations with a modest multiplier and floor; (2) priority() biases that favor queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner. Focus edits there. HARD RULES: priority() must return a single float, never a tuple/list. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length (caused INVALID). Do NOT globally shorten run_tests/install TTLs or release long-tool caches under pressure (caused INVALID). Avoid near-duplicate priority() bias tweaks that only shift a constant by ±0.1 — they almost always return ~0%. Prefer one substantive change per patch: a new history statistic (min/median/max), a new tool class in the cap, or a new evicted-cache bias term.",
+  "temperature": 0.75,
+  "parallel": 3,
+  "history_len": 16,
+  "max_change_lines": 10,
+  "patience": 14
+ },
+ "error": null,
+ "raw_method": {
+  "start": "tuned",
+  "guidance": "Start from the tuned policy. Two structural levers have produced nearly all accepted gains: (1) per-program tool_history-based TTL caps in on_turn_complete for long-tail tools (run_tests, install, bash) using min/mean/max of observed durations with a modest multiplier and floor; (2) priority() biases that favor queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner. Focus edits there. HARD RULES: priority() must return a single float, never a tuple/list. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length (caused INVALID). Do NOT globally shorten run_tests/install TTLs or release long-tool caches under pressure (caused INVALID). Avoid near-duplicate priority() bias tweaks that only shift a constant by ±0.1 — they almost always return ~0%. Prefer one substantive change per patch: a new history statistic (min/median/max), a new tool class in the cap, or a new evicted-cache bias term.",
+  "temperature": 0.75,
+  "parallel": 3,
+  "history_len": 16,
+  "max_change_lines": 10,
+  "patience": 14
+ }
+}

@@ -1,0 +1,343 @@
+{
+ "label": "g1",
+ "seed": 1,
+ "start": "tuned",
+ "start_gain": -8.07959246945681,
+ "evolve_gain": -12.756801091174651,
+ "select_gain": -14.023257109944787,
+ "select_valid": true,
+ "tuned_evolve_gain": -8.07959246945681,
+ "tuned_select_gain": -14.089373409823091,
+ "n_calls": 40,
+ "stop": "calls",
+ "n_accepted": 6,
+ "n_valid": 40,
+ "n_patch_failed": 0,
+ "last_gain_at": 33,
+ "prompt_tokens": 116520,
+ "completion_tokens": 6755,
+ "cost_est": 0.07630416000000001,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "In priority(), add a small bounded bias that favors programs whose next tool is likely short (based on the just-finished tool in tool_history), so short-tool ta",
+   "delta_pct": -0.27,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "In priority(), add a small bounded bias that favors requests whose last tool was long (run_tests/install/bash), since their caches are most valuable and they ar",
+   "delta_pct": 0.21,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "Make priority() break arrival-time ties by turn_index (FCFS, then earlier-progressing tasks first) by adding a tiny bounded offset derived from turn_index, keep",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "In priority(), add a small bounded bias that favors programs whose next tool is likely long (run_tests/install), derived from tool_history, to reduce queue wait",
+   "delta_pct": 1.56,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "In priority(), add a small bounded bias that favors programs with high attained_service (fairness/sharing), reducing mean JCT under load.",
+   "delta_pct": -0.3,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "In priority(), scale the existing bias by a small factor derived from attained_service so that programs that have already used more GPU time get slightly less f",
+   "delta_pct": -0.12,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "In priority(), add a tiny bounded offset that favors programs with more turns completed (turn_index), to gently prioritize tasks closer to finishing without dis",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "In priority(), add a small bounded bias derived from turn_index that favors programs with more completed turns, so long-running tasks finish sooner and free mem",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "Cap the per-program TTL for run_tests using tool_history: if the program has previously seen a run_tests that finished quickly, shorten the run_tests TTL to red",
+   "delta_pct": 1.38,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "In on_turn_complete, cap the per-program TTL for run_tests based on how many run_tests calls the program has already made (later retries get shorter caps), redu",
+   "delta_pct": 3.06,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 10,
+   "change": "In on_turn_complete, cap the run_tests TTL by a per-program multiplier derived from tool_history (recent run_tests durations), so programs whose run_tests tend ",
+   "delta_pct": -2.85,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "Cap per-program TTL for run_tests using the program's observed run_tests history (max of seen durations) so long-running test caches aren't held too long, witho",
+   "delta_pct": -0.5,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "In the run_tests TTL cap, use a slightly larger multiplier (3.5 instead of 3.0) so programs with long observed run_tests keep their caches a bit longer, improvi",
+   "delta_pct": -1.18,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In on_turn_complete, cap the run_tests TTL by the program's minimum observed run_tests duration (fast-test programs release sooner), bounded below by 16.82s.",
+   "delta_pct": 3.88,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "In on_turn_complete, extend the existing run_tests history cap to also apply to bash (the long-tailed tool), using the same avg*3.0 formula with a bash floor of",
+   "delta_pct": 2.74,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "In on_turn_complete, cap the run_tests TTL by a per-program multiplier derived from the median of recent run_tests durations (robust to outliers), tightening on",
+   "delta_pct": 0.57,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "In priority(), add a small bounded bias that favors programs whose most recent completed tool was a long-duration one (run_tests/install), so their next turn is",
+   "delta_pct": 0.1,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "In priority(), remove the bias penalty for run_tests/install (set to 0) so long-tool programs aren't deprioritized, since their caches are already pinned and th",
+   "delta_pct": 0.1,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "In on_turn_complete, when the run_tests history cap is applied, also floor the cap at the program's minimum observed run_tests duration (so fast-test programs s",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "In priority(), replace the fixed ±2.0 tool bias with a smaller magnitude (±1.0) to reduce priority churn while keeping the direction of favoring short-tool prog",
+   "delta_pct": 0.41,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In priority(), add a small bounded bonus for programs with high attained_service (already-run-long tasks) so they finish sooner and free memory, scaled to stay ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In priority(), replace the fixed ±2.0 tool bias with a continuous bias scaled by the last tool's actual duration (short tools favored more, long tools penalized",
+   "delta_pct": 0.14,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "In priority(), add a small bounded fairness bonus scaled by queue wait time so long-waiting programs get a mild boost, preventing starvation without disrupting ",
+   "delta_pct": -0.02,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "Add a small bounded bonus in priority() for programs with high attained_service to reduce long-wait tail without reordering short-tool programs much.",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "In on_turn_complete, apply the existing run_tests history cap to install as well (long-tailed tool), using the same avg*3.5 formula with an install floor of 29.",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In priority(), add a small bounded bonus for programs whose last tool was run_tests with a short observed duration (fast-test programs), so they re-enter sooner",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In priority(), add a small bounded bonus for programs with a short context (fewer tokens) so cheaper-to-admit requests are favored, reducing head-of-line blocki",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 27,
+   "change": "In priority(), add a small bounded bonus for programs with a short last-tool duration (fast tools) to nudge them ahead, scaled by the actual duration rather tha",
+   "delta_pct": 0.2,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In on_turn_complete, apply the run_tests history cap to the program's most recent run_tests duration as well, using a tighter multiplier (avg*2.5 floored at 16.",
+   "delta_pct": 5.19,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In on_turn_complete, cap bash TTL using the program's observed bash durations (avg*3.5, floored at 0.57s) so long-tail bash waits don't hold pins excessively wh",
+   "delta_pct": 1.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "In on_turn_complete, apply the existing run_tests history cap (avg*3.5, floored at 16.82) to bash as well, since bash has a long tail (p90 7.89, p99 25.32) and ",
+   "delta_pct": 1.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In priority(), add a small bounded bonus for programs whose average observed run_tests duration is short, so fast-test programs re-enter sooner.",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In priority(), add a small bounded bonus for programs with a short average observed bash duration so fast-bash programs re-enter sooner.",
+   "delta_pct": -0.56,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In priority(), add a small bounded bonus for programs whose last tool was bash with a short observed duration (fast-bash programs), so they re-enter sooner.",
+   "delta_pct": 0.02,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "In priority(), add a small bounded bonus for programs whose last tool was run_tests and whose observed run_tests duration is long (slow-test programs), so they ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "In priority(), add a tiny bounded bonus for programs whose last tool was run_tests with a long observed average duration, so slow-test programs get a slight nud",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "In priority(), give a small bounded bonus to programs with a long average observed bash duration (slow-bash programs), so they re-enter sooner and their caches ",
+   "delta_pct": 3.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "In priority(), add a small bounded bonus for programs with a long average observed bash duration (slow-bash programs) so they re-enter sooner, complementing the",
+   "delta_pct": 3.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "In priority(), add a small bounded bonus for programs with a long average observed bash duration (slow-bash programs) so they re-enter sooner, mirroring the fas",
+   "delta_pct": 3.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "In priority(), add a small bounded bonus for programs with a long observed average bash duration (slow-bash programs), so they re-enter sooner and don't accumul",
+   "delta_pct": 3.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 14.087543144201367,\n 'max_ttl': 113.54582763182536,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 20.311,\n                 'edit': 0.435,\n                 'grep': 1.565,\n                 'install': 77.504,\n                 'read_file': 0.379,\n                 'run_tests': 217.751}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool == \"run_tests\" and p.tool_history:\n            durs = [d for (n, d) in p.tool_history if n == \"run_tests\"]\n            if durs:\n                avg = sum(durs) / len(durs)\n                cap = max(16.82, min(avg * 3.5, ttl))\n                ttl = min(ttl, cap)\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        bias = 0.0\n        if p.tool_history:\n            last = p.tool_history[-1][0]\n            if last in (\"edit\", \"read_file\", \"grep\"):\n                bias = -2.0\n            elif last in (\"run_tests\", \"install\"):\n                bias = 2.0\n        if p.tool_history:\n            bd = [d for (n, d) in p.tool_history if n == \"bash\"]\n            if bd:\n                ab = sum(bd) / len(bd)\n                if ab < 1.0:\n                    bias -= 1.0\n        svc = p.attained_service\n        fair = -0.5 * min(svc, 200.0) / 200.0\n        waited = s.now - p.enqueue_time\n        starve = -0.02 * min(max(waited, 0.0), 60.0)\n        return p.arrival_time + bias + fair + starve\n"
+}

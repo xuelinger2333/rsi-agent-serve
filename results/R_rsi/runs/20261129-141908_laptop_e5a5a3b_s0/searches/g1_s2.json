@@ -1,0 +1,345 @@
+{
+ "label": "g1",
+ "seed": 2,
+ "start": "tuned",
+ "start_gain": -14.312904605452658,
+ "evolve_gain": -20.78202005804216,
+ "select_gain": -22.369864441618816,
+ "select_valid": true,
+ "tuned_evolve_gain": -14.312904605452658,
+ "tuned_select_gain": -16.661859990822137,
+ "n_calls": 40,
+ "stop": "calls",
+ "n_accepted": 6,
+ "n_valid": 39,
+ "n_patch_failed": 0,
+ "last_gain_at": 37,
+ "prompt_tokens": 114216,
+ "completion_tokens": 6267,
+ "cost_est": 0.06615248000000001,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "In priority(), add a small bias that slightly favors programs whose last tool was long (run_tests/install) so their caches don't sit queued waiting while short-",
+   "delta_pct": 3.09,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Cap per-program run_tests/install TTL using tool_history evidence so long-tool caches that already survived their observed duration get a shorter protect, freei",
+   "delta_pct": -1.98,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "In priority(), add a small bounded bias that lets a queued request whose context is already resident (kv_bytes > 0) go slightly ahead of a request that would ne",
+   "delta_pct": 2.22,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "Add a small attained-service bias to priority() so programs with less GPU time get a slight tie-break advantage, keeping ordering essentially FCFS.",
+   "delta_pct": 0.71,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "In priority(), break ties among equal arrival_time by preferring requests whose KV cache is already resident (kv_bytes > 0) as a tiny bounded offset, so cache-r",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "In on_turn_complete, cap the per-program TTL for run_tests/install using the max observed duration instead of the mean, so a single long run doesn't inflate pro",
+   "delta_pct": 3.77,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "In priority(), add a small bounded bias that favors programs with a larger context (more tokens to recompute if evicted) so big-context requests get scheduled s",
+   "delta_pct": 0.8,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "In priority(), add a small bounded bias that slightly favors queued requests whose full context fits in current free memory plus their own resident cache, so th",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "In on_turn_complete, for run_tests/install, also cap TTL by the 90th-percentile-like estimate using max of mean and a modest multiple of the mean, so a program ",
+   "delta_pct": 0.87,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "In on_turn_complete, for run_tests/install use the median of observed durations (via statistics.median) instead of the mean, so a single outlier doesn't inflate",
+   "delta_pct": null,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "policy_error: on_turn_complete raised NameError: name 'statistics' is not defined"
+   ]
+  },
+  {
+   "i": 10,
+   "change": "In priority(), add a small bounded bias favoring programs whose last tool was short (edit/read_file/grep) so their cheap-to-recompute-but-quick-return caches ge",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "In on_turn_complete, cap the run_tests/install TTL using the max observed duration only when the observed max is below the global mean-based cap, so a single lo",
+   "delta_pct": 1.25,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "In on_turn_complete, cap run_tests/install TTL using the median of observed durations (importing statistics) instead of the mean, so a single outlier doesn't in",
+   "delta_pct": 2.38,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In on_turn_complete, use the max of the per-program mean-based cap and a lower floor so run_tests/install caches aren't cut too aggressively when observed durat",
+   "delta_pct": 3.39,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "In on_turn_complete, for run_tests/install, use the minimum of the observed durations (instead of the mean) when computing the history-based TTL cap, so a progr",
+   "delta_pct": -2.62,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "In priority(), add a small bounded bias that favors queued requests whose last tool was run_tests/install and whose context is already resident (kv_bytes > 0), ",
+   "delta_pct": 0.02,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "In priority(), add a small bounded bias favoring requests whose last tool was run_tests/install and whose KV cache has been evicted (kv_bytes == 0), so recomput",
+   "delta_pct": -2.2,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "In on_turn_complete, for run_tests/install use the minimum of the observed durations and the mean-based cap (i.e. cap by min(seen) scaled up modestly) to better",
+   "delta_pct": -0.75,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "In on_turn_complete, for run_tests/install, also cap the history-based TTL by the largest observed duration plus a small margin, so a program whose longest run_",
+   "delta_pct": -1.84,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "In on_turn_complete, for run_tests/install, use the minimum of the observed durations (instead of the mean) when computing the history-based TTL cap, so a progr",
+   "delta_pct": 5.17,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In on_turn_complete, for run_tests/install, use the minimum of the observed durations and the mean-based cap (cap by min(seen) scaled up modestly) to better mat",
+   "delta_pct": 1.48,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In on_turn_complete, for run_tests/install use the minimum of the observed durations scaled up modestly (min(seen)*2.0+5.0) combined with the mean-based cap, ta",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash (which has a long p90/p99 tail) so their caches, when evicted, don't s",
+   "delta_pct": -0.0,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "In priority(), add a small bounded bias favoring programs with many completed turns (deeper pipelines) to reduce head-of-line blocking of long-running tasks, si",
+   "delta_pct": 0.31,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was grep (short p50 but a tail up to ~1.3s) and whose cache was evicted, so che",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was grep (short p50 but with a tail) when their cache was evicted, so recompute",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was grep or edit (short tools) so their caches, when evicted, don't stall recom",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 27,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was grep (short tail, cheap to recompute) so they yield to bash/run_tests reque",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was read_file or edit (the shortest tools) and whose cache was evicted, so chea",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In on_turn_complete, for run_tests/install also cap the history-based TTL by the largest observed duration plus a small margin, so a program whose longest run i",
+   "delta_pct": 1.6,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was read_file or edit (very short tools) and whose cache was evicted, so cheap ",
+   "delta_pct": 0.03,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was read_file or edit (very short tools) so their caches, when evicted, don't s",
+   "delta_pct": 0.03,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In on_turn_complete, when run_tests/install has many observed durations, cap TTL by a robust upper quantile (max of seen) scaled modestly so programs with a lon",
+   "delta_pct": 5.74,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash and whose cache was evicted, so their long-tail tool return doesn't st",
+   "delta_pct": 0.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was run_tests or install and whose cache was evicted, so their expensive recomp",
+   "delta_pct": -0.57,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash or run_tests and whose cache was evicted, so their expensive recompute",
+   "delta_pct": -0.57,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was run_tests or install and whose cache is evicted, scaled by the number of pr",
+   "delta_pct": -0.4,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash or run_tests and whose cache is still resident (kv_bytes > 0), so thei",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash or run_tests/install and whose cache is evicted (extending the existin",
+   "delta_pct": -0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "In priority(), add a small bounded bias favoring queued requests whose last tool was bash (long tail up to 25s) even when their cache is still present, so their",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 21.65450054908982,\n 'max_ttl': 27.462679304974763,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 22.721,\n                 'edit': 0.432,\n                 'grep': 1.699,\n                 'install': 68.304,\n                 'read_file': 0.388,\n                 'run_tests': 317.448}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool in (\"run_tests\", \"install\") and p.tool_history:\n            seen = [d for (n, d) in p.tool_history if n == p.last_tool]\n            if seen:\n                ttl = min(ttl, 2.0 * min(seen) + 5.0)\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        base = p.arrival_time\n        if p.last_tool in (\"run_tests\", \"install\") and p.kv_bytes == 0:\n            base -= 2.0 + min(1.5, 0.15 * p.turn_index)\n        if p.last_tool == \"bash\" and p.kv_bytes == 0:\n            base -= 1.0\n        return base\n"
+}

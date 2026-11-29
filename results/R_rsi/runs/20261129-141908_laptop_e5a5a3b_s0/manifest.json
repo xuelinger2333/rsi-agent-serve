@@ -1,0 +1,37 @@
+{
+ "exp_id": "R_rsi",
+ "run_id": "20261129-141908_laptop_e5a5a3b_s0",
+ "title": "阶段 R：搜索方法由大模型自己改，逐代比较（Q5）",
+ "status": "ok",
+ "started": "2026-11-29T14:19:08",
+ "seed": 0,
+ "smoke": false,
+ "overrides": {},
+ "git_sha": "e5a5a3b",
+ "git_dirty": false,
+ "machine": "laptop",
+ "scoring_version": 2,
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.12",
+ "command": "exp R_rsi --seed 0",
+ "calibration": {
+  "file": "calibration/cs528_3090_qwen25_7b.yaml",
+  "name": "cs528_3090_qwen25_7b",
+  "sha": "7a1e2058287b",
+  "placeholder": false
+ },
+ "traces": {
+  "evolve": {
+   "file": "traces/synthetic/evolve.jsonl",
+   "sha": "e48c77981499",
+   "n_tasks": 60
+  },
+  "select": {
+   "file": "traces/synthetic/select.jsonl",
+   "sha": "c158051de5c5",
+   "n_tasks": 30
+  }
+ },
+ "finished": "2026-11-29T14:37:14",
+ "duration_s": 1085.2
+}

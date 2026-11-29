@@ -1,0 +1,357 @@
+{
+ "label": "g0",
+ "seed": 0,
+ "start": "fitted",
+ "start_gain": 0.0,
+ "evolve_gain": -10.531795942644994,
+ "select_gain": -10.14636944049454,
+ "select_valid": true,
+ "tuned_evolve_gain": -12.02899597273328,
+ "tuned_select_gain": -10.830442209520497,
+ "n_calls": 40,
+ "stop": "calls",
+ "n_accepted": 5,
+ "n_valid": 34,
+ "n_patch_failed": 0,
+ "last_gain_at": 38,
+ "prompt_tokens": 104776,
+ "completion_tokens": 8191,
+ "cost_est": 0.07331472,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "For long tools (run_tests, install, bash tail), don't pin at full predicted duration; instead protect only briefly and rely on release, since pinning long tools",
+   "delta_pct": -0.36,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Use a shorter TTL for run_tests (the eviction-prone long tool) so its cache doesn't pin memory during long tests, freeing space for other requests.",
+   "delta_pct": 4.81,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "For long-running tools (predicted duration above a threshold) whose TTL would expire before the tool returns, release the cache immediately instead of pinning i",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "Cap the protection TTL for run_tests (and any long tool) at a shorter value so long-running test tools don't pin memory for their full p90/p99 duration, reducin",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "Under memory pressure, instead of releasing long-tool caches entirely, protect them only briefly (a small fraction of the TTL) so they stay pinned through short",
+   "delta_pct": -0.12,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "Protect caches on turn arrival only when the cache is still resident and memory is not too tight, so queued requests don't pin freed-but-absent caches or hog me",
+   "delta_pct": 93.47,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1715s vs ref 1086s",
+    "starvation: mean max wait 1016s vs ref 438s"
+   ]
+  },
+  {
+   "i": 6,
+   "change": "When memory is tight and the tool is long, release instead of pinning; but when memory is plentiful, pin the full predicted ttl even for long tools (better hit ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "Pin caches on turn arrival only when memory is not tight, since protecting every queued cache at peak memory forces eviction of other programs' caches and infla",
+   "delta_pct": 93.47,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1715s vs ref 1086s",
+    "starvation: mean max wait 1016s vs ref 438s"
+   ]
+  },
+  {
+   "i": 8,
+   "change": "At high arrival rates (queue non-empty), classify tool TTL by predicted duration: pin short tools fully, but for long tools (run_tests/install) pin only a short",
+   "delta_pct": -0.18,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "Under memory pressure, scale the long-tool pin cap by how tight memory is (free/total), so at the full-pressure limit long-tool caches get only a tiny pin and f",
+   "delta_pct": 0.43,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 10,
+   "change": "Under memory pressure, scale the pin cap down further for long tools (use a smaller cap) so long tools release memory sooner, while keeping the same structure.",
+   "delta_pct": 0.92,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "When a long tool cache is pinned at only the pin_cap under pressure, extend the pin slightly toward the p50 of the tool (using tool_history) rather than a flat ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "When memory is tight and the tool is long (ttl > pin_cap), instead of pinning briefly, release the cache entirely so long-tool caches don't hold memory during q",
+   "delta_pct": 0.88,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "When a long-tool cache is pinned at only the pin_cap under pressure, extend the pin slightly toward the p50 of the tool (using tool_history) rather than a flat ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "When a long tool's cache is pinned only at pin_cap under pressure, also release (rather than full-pin) short tools whose predicted ttl exceeds the remaining fre",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "Under pressure, scale the long-tool pin cap upward when memory is relatively free (inverse of a failed tightening attempt), so caches get a slightly longer pin ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "In priority(), break arrival_time ties by favoring requests whose cache is still resident (kv_bytes > 0), so already-cached contexts run first and avoid redunda",
+   "delta_pct": null,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "policy_error: priority returned non-numeric value (3.894533648852243, 1)"
+   ]
+  },
+  {
+   "i": 17,
+   "change": "Raise the pin cap for long tools when the queue is backed up but memory is not yet pressured, so run_tests/install caches survive moderate waits instead of bein",
+   "delta_pct": 0.14,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "When a long tool cache is pinned at only pin_cap under pressure, extend the pin toward the tool's observed p50 from tool_history if available, capped at max_ttl",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "When memory is tight and the tool is long (ttl > pin_cap), release the cache instead of pinning briefly, so long-tool caches don't hold memory during queue back",
+   "delta_pct": 0.35,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In priority(), break arrival_time ties by favoring requests whose cache is still resident (kv_bytes > 0), returning a scalar tuple-free numeric key so cached co",
+   "delta_pct": -2.3,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In priority(), when arrival_time ties, prefer requests whose cache is still resident (kv_bytes > 0) by returning a tuple (arrival_time, 0 if cached else 1), whi",
+   "delta_pct": null,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "policy_error: priority returned non-numeric value (3.894533648852243, 1)"
+   ]
+  },
+  {
+   "i": 22,
+   "change": "In priority(), break arrival_time ties by favoring requests whose cache is still resident (kv_bytes > 0), returning a numeric tuple instead of the failed non-nu",
+   "delta_pct": null,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "policy_error: priority returned non-numeric value (3.894533648852243, 1)"
+   ]
+  },
+  {
+   "i": 23,
+   "change": "In priority(), when a request's cache is still resident, pull its effective arrival time slightly earlier (a small bonus) instead of returning a tuple, so cache",
+   "delta_pct": 0.25,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "Make the cached-first tie-break actually effective by pulling cached requests' priority slightly earlier (scaled bonus), so resident contexts run before recompu",
+   "delta_pct": 2.61,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In priority(), give resident-cache requests a small arrival-time bonus (subtract a fraction of the mean inter-arrival, e.g. 1.0s) so cached contexts run slightl",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In on_turn_arrival, only pin when the queue is short so queued arrivals don't hold memory during backlogs, otherwise leave as is.",
+   "delta_pct": 37.55,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1371s vs ref 1086s"
+   ]
+  },
+  {
+   "i": 27,
+   "change": "In priority(), give a small bonus to requests whose cache is still resident by subtracting a fixed offset from arrival_time (keeping a single scalar key), so ca",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In on_turn_complete, scale the pin TTL for long tools by memory pressure (shrink toward pin_cap as free bytes fall), so long-tool pins don't hold memory when th",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In on_turn_complete, scale the pin cap down as memory pressure grows (interpolate pin_cap between a generous value when memory is free and a small value when ne",
+   "delta_pct": 1.46,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "In on_turn_complete, when the queue is backed up, pin long tools only briefly (pin_cap) regardless of memory pressure, so queued work is not blocked by pins out",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In on_turn_complete, scale the pin duration for long-duration tools (run_tests/install) down further under queue backlog so their pinned memory doesn't block qu",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In priority(), replace the all-or-nothing cached-first tie-break with a graded small bonus proportional to how much cache is resident, so partially-cached reque",
+   "delta_pct": 4.3,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In priority(), boost cached requests by a fixed fraction of their own attained_service so long-running cached tasks aren't starved by fresh arrivals.",
+   "delta_pct": 0.23,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "Replace the coarse 1e9 cached-first tie-break with a proper two-tier key that puts resident-cache requests ahead by a bounded margin (mean inter-arrival), so ca",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "In priority(), replace the coarse cached/resident binary bonus with a small arrival-time offset that only applies when the request's cache is resident, scaled b",
+   "delta_pct": 2.35,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "In `on_turn_complete`, when a long tool (run_tests/install) is released under pressure, use \"release\" instead of a short pin so the LRU keeps it only if truly f",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "In on_turn_complete, give short tools (read_file/edit/grep) a slightly longer pin so they survive under memory pressure, while long tools keep the pin_cap behav",
+   "delta_pct": -7.82,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "In priority(), give a modest cached-first bonus smaller than the current 1e9 so that cache-resident requests get preference but not absolute priority over long-",
+   "delta_pct": 3.91,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "In priority(), make the cached-first bonus depend on how long the cache has been resident (ttl left unknown), instead give resident-cache requests a bonus propo",
+   "delta_pct": 0.8,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 5.0,\n 'max_ttl': 60.0,\n 'protect_on_arrival': True,\n 'pin_cap': 8.0,\n 'pressure_bytes': 1200 * 57344,\n 'short_ttl': 2.0,\n 'ttl_by_tool': {'bash': 7.892,\n                 'edit': 0.165,\n                 'grep': 0.601,\n                 'install': 29.226,\n                 'read_file': 0.144,\n                 'run_tests': 84.468}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        # Short tools finish in ~0.1-0.6s; pin them a bit beyond p90 so they\n        # survive transient pressure, since they are cheap to keep and frequent.\n        if ttl <= 1.0:\n            ttl = max(ttl, PARAMS[\"short_ttl\"])\n        # Under memory pressure, pinning long tools starves others and the pin\n        # often outlives the actual tool anyway; release instead and let LRU keep it.\n        pressure = s.gpu_free_bytes < PARAMS[\"pressure_bytes\"]\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        if s.queue_len > 0 and ttl > PARAMS[\"pin_cap\"]:\n            # Queue backed up: long tools would pin memory far too long; pin\n            # briefly so short waits keep their cache and let LRU hold the rest.\n            return (\"protect\", PARAMS[\"pin_cap\"])\n        if pressure and ttl > PARAMS[\"pin_cap\"]:\n            # Long tool under pressure: pin only briefly so short waits keep\n            # their cache, but memory frees up before the long tail expires.\n            return (\"protect\", PARAMS[\"pin_cap\"])\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        # Already-resident cache first (kv_bytes > 0), then FCFS by arrival.\n        cached = 0 if p.kv_bytes > 0 else 1\n        return cached * 1e9 + p.arrival_time\n"
+}

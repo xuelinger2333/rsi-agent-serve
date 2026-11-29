@@ -1,0 +1,31 @@
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 阶段 R：搜索方法由大模型自己改，逐代比较（Q5）
+n_tasks: 240
+rates:
+- 0.07
+- 0.08
+- 0.09
+arrival_seeds: 2
+search_seeds:
+- 0
+- 1
+- 2
+calls: 40
+tune_trials: 100
+generations: 2
+control_after: 1
+meta_temperature: 0.3
+llm_budget_cny: 1.0
+method0:
+  start: fitted
+  guidance: ''
+  temperature: 0.8
+  parallel: 4
+  history_len: 8
+  max_change_lines: 10
+  patience: 16

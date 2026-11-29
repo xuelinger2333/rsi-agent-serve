@@ -1,0 +1,167 @@
+{
+ "label": "g2",
+ "seed": 1,
+ "start": "tuned",
+ "start_gain": -8.07959246945681,
+ "evolve_gain": -9.584708273432163,
+ "select_gain": -6.030065867413414,
+ "select_valid": true,
+ "tuned_evolve_gain": -8.07959246945681,
+ "tuned_select_gain": -14.089373409823091,
+ "n_calls": 18,
+ "stop": "patience",
+ "n_accepted": 1,
+ "n_valid": 18,
+ "n_patch_failed": 0,
+ "last_gain_at": 4,
+ "prompt_tokens": 50037,
+ "completion_tokens": 4364,
+ "cost_est": 0.030237319999999998,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "Cap long-tail tool TTLs (run_tests, install, bash) using observed tool_history mean scaled by a multiplier with a floor, so over-long pins shrink once a program",
+   "delta_pct": 0.99,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Cap run_tests/install/bash TTLs per-program using observed tool_history max (with a multiplier and floor) instead of a fixed table value, so programs with unusu",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "In on_turn_complete, cap the run_tests/install/bash TTL using the per-program tool_history max (or mean) of observed durations with a modest multiplier and floo",
+   "delta_pct": 4.8,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "In on_turn_complete, cap the run_tests TTL per-program using the median of observed run_tests durations in tool_history (scaled, with a floor), so programs with",
+   "delta_pct": -1.64,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "In on_turn_complete, cap the run_tests/install/bash TTL using the per-program tool_history median of observed durations scaled by a modest multiplier with a flo",
+   "delta_pct": 3.38,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "Add a priority bias favoring queued requests whose last tool was long-tail (run_tests/install/bash) AND whose cache was evicted (kv_bytes==0), so they re-prefil",
+   "delta_pct": 2.88,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "Cap the run_tests TTL using the per-program tool_history max (instead of median) scaled by a modest multiplier with a floor, so programs with one very long run_",
+   "delta_pct": 4.77,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "In priority(), add a small bias favoring queued requests whose last tool was run_tests AND whose cache was evicted (kv_bytes==0), so the longest re-prefill star",
+   "delta_pct": 0.06,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "In priority(), add a small bias favoring queued requests whose last tool was run_tests AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner, whi",
+   "delta_pct": 0.57,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "Add an install-tool TTL cap based on observed tool_history median (install has only 2 samples but a 29s p50; cap protects against unlucky long pins), mirroring ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 10,
+   "change": "Add a per-program bash TTL cap using the median of observed bash durations (scaled by 2.0 with a 0.57s floor), mirroring the accepted run_tests median cap, so p",
+   "delta_pct": 5.3,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "Extend the per-program history-based TTL cap to bash as well, using the median of observed bash durations with a multiplier and floor, so programs with unusuall",
+   "delta_pct": 5.3,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "In on_turn_complete, for bash use the per-program 75th-percentile observed duration (scaled ×1.5, floor 1.02s) to cap the TTL, so programs with unusually long b",
+   "delta_pct": 4.68,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "Add a per-program run_tests TTL cap using the max of observed run_tests durations scaled by 1.2 with a floor, so programs with one very long run_tests don't pin",
+   "delta_pct": 2.09,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "In on_turn_complete, add a per-program bash TTL cap using the max of observed bash durations scaled by 1.5 with a 0.57s floor (max is more robust than median fo",
+   "delta_pct": 3.45,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "Cap the run_tests TTL using the per-program minimum observed run_tests duration (scaled modestly with a floor) instead of median, so a program whose first run_t",
+   "delta_pct": 2.05,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "Lower the run_tests median-cap multiplier from 2.0 to 1.5 (floor unchanged at 16.82s), shrinking over-long run_tests pins for programs whose observed run_tests ",
+   "delta_pct": 3.51,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "In on_turn_complete, for run_tests use the per-program 90th-percentile observed duration (nearest-rank, scaled ×1.3, floor 16.82) instead of the median, so prog",
+   "delta_pct": 4.82,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 14.087543144201367,\n 'max_ttl': 113.54582763182536,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 20.311,\n                 'edit': 0.435,\n                 'grep': 1.565,\n                 'install': 77.504,\n                 'read_file': 0.379,\n                 'run_tests': 217.751}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool == \"run_tests\":\n            obs = [d for (t, d) in p.tool_history if t == \"run_tests\"]\n            if obs:\n                obs.sort()\n                med = obs[len(obs) // 2]\n                ttl = min(ttl, max(2.0 * med, 16.82))\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        return p.arrival_time\n"
+}

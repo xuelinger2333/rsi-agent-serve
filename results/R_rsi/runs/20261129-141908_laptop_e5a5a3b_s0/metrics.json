@@ -1,0 +1,497 @@
+{
+ "headline": {
+  "metric": "最终保留的搜索方法找到的策略，相对默认 Continuum 的完成时间变化(%)，select 集，各种子平均",
+  "value": -13.316379857365872,
+  "baseline": "第 0 代搜索方法",
+  "baseline_value": -3.285847950115247,
+  "delta_pct": null,
+  "verdict": "保留到 g1；g0 -3.3%；g1 -13.3%；g2 -13.1%；对照（第 0 代重跑）-1.8%"
+ },
+ "generations": [
+  {
+   "label": "g0",
+   "method": {
+    "start": "fitted",
+    "guidance": "",
+    "temperature": 0.8,
+    "parallel": 4,
+    "history_len": 8,
+    "max_change_lines": 10,
+    "patience": 16
+   },
+   "runs": [
+    {
+     "label": "g0",
+     "seed": 0,
+     "start": "fitted",
+     "start_gain": 0.0,
+     "evolve_gain": -10.531795942644994,
+     "select_gain": -10.14636944049454,
+     "select_valid": true,
+     "tuned_evolve_gain": -12.02899597273328,
+     "tuned_select_gain": -10.830442209520497,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 5,
+     "n_valid": 34,
+     "n_patch_failed": 0,
+     "last_gain_at": 38,
+     "prompt_tokens": 104776,
+     "completion_tokens": 8191,
+     "cost_est": 0.07331472
+    },
+    {
+     "label": "g0",
+     "seed": 1,
+     "start": "fitted",
+     "start_gain": 0.0,
+     "evolve_gain": -7.830227439013171,
+     "select_gain": -8.740385125090032,
+     "select_valid": true,
+     "tuned_evolve_gain": -8.07959246945681,
+     "tuned_select_gain": -14.089373409823091,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 11,
+     "n_valid": 33,
+     "n_patch_failed": 0,
+     "last_gain_at": 39,
+     "prompt_tokens": 103944,
+     "completion_tokens": 8407,
+     "cost_est": 0.07761167999999999
+    },
+    {
+     "label": "g0",
+     "seed": 2,
+     "start": "fitted",
+     "start_gain": 0.0,
+     "evolve_gain": -7.31442658503817,
+     "select_gain": 9.029210715238833,
+     "select_valid": true,
+     "tuned_evolve_gain": -14.312904605452658,
+     "tuned_select_gain": -16.661859990822137,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 6,
+     "n_valid": 34,
+     "n_patch_failed": 0,
+     "last_gain_at": 33,
+     "prompt_tokens": 101856,
+     "completion_tokens": 7763,
+     "cost_est": 0.07169328
+    }
+   ],
+   "evolve_mean": -8.558816655565446,
+   "select_mean": -3.285847950115247,
+   "calls": 120,
+   "cost_est": 0.22261968,
+   "kept": true
+  },
+  {
+   "label": "g1",
+   "method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy (it already beats most found policies). Focus edits on priority() and on per-program tool_history-based TTL caps in on_turn_complete; these gave the accepted gains. HARD RULES: priority() must return a single float (never a tuple, never a list) — tuple returns are invalid and waste calls. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length; every such edit caused p99/starvation INVALID. Do NOT shorten run_tests/install TTLs globally or release long-tool caches under pressure; those also caused INVALID. Prefer small, additive, bounded changes (a bias term, a cap multiplier, a tie-break offset) over restructuring. One change per patch.",
+    "temperature": 0.6,
+    "parallel": 4,
+    "history_len": 12,
+    "max_change_lines": 8,
+    "patience": 20
+   },
+   "runs": [
+    {
+     "label": "g1",
+     "seed": 0,
+     "start": "tuned",
+     "start_gain": -12.02899597273328,
+     "evolve_gain": -12.481807235285148,
+     "select_gain": -3.556018020534013,
+     "select_valid": true,
+     "tuned_evolve_gain": -12.02899597273328,
+     "tuned_select_gain": -10.830442209520497,
+     "n_calls": 32,
+     "stop": "patience",
+     "n_accepted": 5,
+     "n_valid": 32,
+     "n_patch_failed": 0,
+     "last_gain_at": 27,
+     "prompt_tokens": 88960,
+     "completion_tokens": 5530,
+     "cost_est": 0.057266239999999996
+    },
+    {
+     "label": "g1",
+     "seed": 1,
+     "start": "tuned",
+     "start_gain": -8.07959246945681,
+     "evolve_gain": -12.756801091174651,
+     "select_gain": -14.023257109944787,
+     "select_valid": true,
+     "tuned_evolve_gain": -8.07959246945681,
+     "tuned_select_gain": -14.089373409823091,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 6,
+     "n_valid": 40,
+     "n_patch_failed": 0,
+     "last_gain_at": 33,
+     "prompt_tokens": 116520,
+     "completion_tokens": 6755,
+     "cost_est": 0.07630416000000001
+    },
+    {
+     "label": "g1",
+     "seed": 2,
+     "start": "tuned",
+     "start_gain": -14.312904605452658,
+     "evolve_gain": -20.78202005804216,
+     "select_gain": -22.369864441618816,
+     "select_valid": true,
+     "tuned_evolve_gain": -14.312904605452658,
+     "tuned_select_gain": -16.661859990822137,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 6,
+     "n_valid": 39,
+     "n_patch_failed": 0,
+     "last_gain_at": 37,
+     "prompt_tokens": 114216,
+     "completion_tokens": 6267,
+     "cost_est": 0.06615248000000001
+    }
+   ],
+   "evolve_mean": -15.340209461500653,
+   "select_mean": -13.316379857365872,
+   "calls": 112,
+   "cost_est": 0.19972288000000002,
+   "kept": true
+  },
+  {
+   "label": "g2",
+   "method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy. Two structural levers have produced nearly all accepted gains: (1) per-program tool_history-based TTL caps in on_turn_complete for long-tail tools (run_tests, install, bash) using min/mean/max of observed durations with a modest multiplier and floor; (2) priority() biases that favor queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner. Focus edits there. HARD RULES: priority() must return a single float, never a tuple/list. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length (caused INVALID). Do NOT globally shorten run_tests/install TTLs or release long-tool caches under pressure (caused INVALID). Avoid near-duplicate priority() bias tweaks that only shift a constant by ±0.1 — they almost always return ~0%. Prefer one substantive change per patch: a new history statistic (min/median/max), a new tool class in the cap, or a new evicted-cache bias term.",
+    "temperature": 0.75,
+    "parallel": 3,
+    "history_len": 16,
+    "max_change_lines": 10,
+    "patience": 14
+   },
+   "runs": [
+    {
+     "label": "g2",
+     "seed": 0,
+     "start": "tuned",
+     "start_gain": -12.02899597273328,
+     "evolve_gain": -12.028995972733325,
+     "select_gain": -10.830442209520497,
+     "select_valid": true,
+     "tuned_evolve_gain": -12.02899597273328,
+     "tuned_select_gain": -10.830442209520497,
+     "n_calls": 15,
+     "stop": "patience",
+     "n_accepted": 2,
+     "n_valid": 15,
+     "n_patch_failed": 0,
+     "last_gain_at": 7,
+     "prompt_tokens": 41178,
+     "completion_tokens": 3536,
+     "cost_est": 0.029355919999999997
+    },
+    {
+     "label": "g2",
+     "seed": 1,
+     "start": "tuned",
+     "start_gain": -8.07959246945681,
+     "evolve_gain": -9.584708273432163,
+     "select_gain": -6.030065867413414,
+     "select_valid": true,
+     "tuned_evolve_gain": -8.07959246945681,
+     "tuned_select_gain": -14.089373409823091,
+     "n_calls": 18,
+     "stop": "patience",
+     "n_accepted": 1,
+     "n_valid": 18,
+     "n_patch_failed": 0,
+     "last_gain_at": 4,
+     "prompt_tokens": 50037,
+     "completion_tokens": 4364,
+     "cost_est": 0.030237319999999998
+    },
+    {
+     "label": "g2",
+     "seed": 2,
+     "start": "tuned",
+     "start_gain": -14.312904605452658,
+     "evolve_gain": -17.540040635959365,
+     "select_gain": -22.35258293467054,
+     "select_valid": true,
+     "tuned_evolve_gain": -14.312904605452658,
+     "tuned_select_gain": -16.661859990822137,
+     "n_calls": 40,
+     "stop": "calls",
+     "n_accepted": 8,
+     "n_valid": 40,
+     "n_patch_failed": 0,
+     "last_gain_at": 37,
+     "prompt_tokens": 126747,
+     "completion_tokens": 7867,
+     "cost_est": 0.082951
+    }
+   ],
+   "evolve_mean": -13.051248294041617,
+   "select_mean": -13.071030337201483,
+   "calls": 73,
+   "cost_est": 0.14254424,
+   "kept": false
+  }
+ ],
+ "control": {
+  "label": "c0",
+  "method": {
+   "start": "fitted",
+   "guidance": "",
+   "temperature": 0.8,
+   "parallel": 4,
+   "history_len": 8,
+   "max_change_lines": 10,
+   "patience": 16
+  },
+  "runs": [
+   {
+    "label": "c0",
+    "seed": 0,
+    "start": "fitted",
+    "start_gain": 0.0,
+    "evolve_gain": -5.669525137669195,
+    "select_gain": -5.536943363697677,
+    "select_valid": true,
+    "tuned_evolve_gain": -12.02899597273328,
+    "tuned_select_gain": -10.830442209520497,
+    "n_calls": 36,
+    "stop": "patience",
+    "n_accepted": 5,
+    "n_valid": 35,
+    "n_patch_failed": 0,
+    "last_gain_at": 33,
+    "prompt_tokens": 90784,
+    "completion_tokens": 6540,
+    "cost_est": 0.055102080000000005
+   },
+   {
+    "label": "c0",
+    "seed": 1,
+    "start": "fitted",
+    "start_gain": 0.0,
+    "evolve_gain": -0.05701508399492683,
+    "select_gain": 0.17163520420500067,
+    "select_valid": true,
+    "tuned_evolve_gain": -8.07959246945681,
+    "tuned_select_gain": -14.089373409823091,
+    "n_calls": 16,
+    "stop": "patience",
+    "n_accepted": 1,
+    "n_valid": 14,
+    "n_patch_failed": 0,
+    "last_gain_at": 6,
+    "prompt_tokens": 38772,
+    "completion_tokens": 3346,
+    "cost_est": 0.0245592
+   },
+   {
+    "label": "c0",
+    "seed": 2,
+    "start": "fitted",
+    "start_gain": 0.0,
+    "evolve_gain": -0.99482399029025,
+    "select_gain": -0.01312436901673708,
+    "select_valid": true,
+    "tuned_evolve_gain": -14.312904605452658,
+    "tuned_select_gain": -16.661859990822137,
+    "n_calls": 40,
+    "stop": "patience",
+    "n_accepted": 2,
+    "n_valid": 34,
+    "n_patch_failed": 0,
+    "last_gain_at": 24,
+    "prompt_tokens": 100620,
+    "completion_tokens": 7667,
+    "cost_est": 0.06329952
+   }
+  ],
+  "evolve_mean": -2.240454737318124,
+  "select_mean": -1.7928108428364713,
+  "calls": 92,
+  "cost_est": 0.1429608
+ },
+ "proposals": [
+  {
+   "label": "g1",
+   "from": "g0",
+   "diagnosis": "All three seeds hit the 40-call cap with gains still arriving late (last gain at calls 33-39), and the best-found (-8.6%) often trails numeric tuning alone (-12.0%, -14.3% on seeds 0/2). The searches are wasting calls on two failure modes: (1) priority() returning tuples, which is invalid and burned ~4 calls per seed; (2) on_turn_arrival/on_turn_complete memory-pressure edits that reliably blow the p99/starvation rules (many +90% to +280% INVALID). Meanwhile the productive vein is priority() tie-breaks and per-program history TTL caps, which gave the accepted gains. Guidance should forbid tuple returns, forbid releasing queued pins, and push toward priority() and history-based TTL edits.",
+   "expect": "Fewer invalid candidates (no tuple-priority or queued-release failures), more accepted priority()/history-TTL edits, and a best-found at or below the tuned start (-12% to -14%) rather than trailing it.",
+   "method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy (it already beats most found policies). Focus edits on priority() and on per-program tool_history-based TTL caps in on_turn_complete; these gave the accepted gains. HARD RULES: priority() must return a single float (never a tuple, never a list) — tuple returns are invalid and waste calls. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length; every such edit caused p99/starvation INVALID. Do NOT shorten run_tests/install TTLs globally or release long-tool caches under pressure; those also caused INVALID. Prefer small, additive, bounded changes (a bias term, a cap multiplier, a tie-break offset) over restructuring. One change per patch.",
+    "temperature": 0.6,
+    "parallel": 4,
+    "history_len": 12,
+    "max_change_lines": 8,
+    "patience": 20
+   },
+   "error": null,
+   "raw_method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy (it already beats most found policies). Focus edits on priority() and on per-program tool_history-based TTL caps in on_turn_complete; these gave the accepted gains. HARD RULES: priority() must return a single float (never a tuple, never a list) — tuple returns are invalid and waste calls. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length; every such edit caused p99/starvation INVALID. Do NOT shorten run_tests/install TTLs globally or release long-tool caches under pressure; those also caused INVALID. Prefer small, additive, bounded changes (a bias term, a cap multiplier, a tie-break offset) over restructuring. One change per patch.",
+    "temperature": 0.6,
+    "parallel": 4,
+    "history_len": 12,
+    "max_change_lines": 8,
+    "patience": 20
+   }
+  },
+  {
+   "label": "g2",
+   "from": "g1",
+   "diagnosis": "The tuned start is strong (-8 to -14%), and searches mostly found gains via tool_history-based TTL caps and priority() biases, but many calls were wasted on near-duplicate priority() tweaks that returned ~0% (seeds 0 and 2 show long flat stretches, e.g. calls 20-32 and 24-32). Seed 1 kept improving until call 33, showing the search space isn't exhausted. The guidance over-restricts (bans on on_turn_arrival, bash TTL) and doesn't push toward the productive direction: per-program history caps on long-tail tools plus evicted-cache priority biases. Parallel=4 with history_len=12 causes the LLM to repeat rejected ideas. Raise temperature slightly, tighten guidance toward the two proven structural levers, and reduce wasted calls.",
+   "expect": "Fewer wasted near-duplicate priority() calls and more accepted history-cap / evicted-cache-bias edits, pushing mean best-found below -16% across seeds.",
+   "method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy. Two structural levers have produced nearly all accepted gains: (1) per-program tool_history-based TTL caps in on_turn_complete for long-tail tools (run_tests, install, bash) using min/mean/max of observed durations with a modest multiplier and floor; (2) priority() biases that favor queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner. Focus edits there. HARD RULES: priority() must return a single float, never a tuple/list. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length (caused INVALID). Do NOT globally shorten run_tests/install TTLs or release long-tool caches under pressure (caused INVALID). Avoid near-duplicate priority() bias tweaks that only shift a constant by ±0.1 — they almost always return ~0%. Prefer one substantive change per patch: a new history statistic (min/median/max), a new tool class in the cap, or a new evicted-cache bias term.",
+    "temperature": 0.75,
+    "parallel": 3,
+    "history_len": 16,
+    "max_change_lines": 10,
+    "patience": 14
+   },
+   "error": null,
+   "raw_method": {
+    "start": "tuned",
+    "guidance": "Start from the tuned policy. Two structural levers have produced nearly all accepted gains: (1) per-program tool_history-based TTL caps in on_turn_complete for long-tail tools (run_tests, install, bash) using min/mean/max of observed durations with a modest multiplier and floor; (2) priority() biases that favor queued requests whose last tool was long-tail AND whose cache was evicted (kv_bytes==0), so they re-prefill sooner. Focus edits there. HARD RULES: priority() must return a single float, never a tuple/list. Do NOT change on_turn_arrival to 'release' or make queued pins conditional on memory/queue length (caused INVALID). Do NOT globally shorten run_tests/install TTLs or release long-tool caches under pressure (caused INVALID). Avoid near-duplicate priority() bias tweaks that only shift a constant by ±0.1 — they almost always return ~0%. Prefer one substantive change per patch: a new history statistic (min/median/max), a new tool class in the cap, or a new evicted-cache bias term.",
+    "temperature": 0.75,
+    "parallel": 3,
+    "history_len": 16,
+    "max_change_lines": 10,
+    "patience": 14
+   }
+  }
+ ],
+ "llm": {
+  "calls": 399,
+  "errors": 0,
+  "corrupt_lines": 0,
+  "prompt_tokens": 1093648,
+  "completion_tokens": 77187,
+  "by_tag": {
+   "g0_s0": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 104776,
+    "completion_tokens": 8191,
+    "prompt_cache_hit_tokens": 65536,
+    "reasoning_tokens": 0
+   },
+   "g0_s1": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 103944,
+    "completion_tokens": 8407,
+    "prompt_cache_hit_tokens": 61184,
+    "reasoning_tokens": 0
+   },
+   "g0_s2": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 101856,
+    "completion_tokens": 7763,
+    "prompt_cache_hit_tokens": 62464,
+    "reasoning_tokens": 0
+   },
+   "meta": {
+    "calls": 2,
+    "errors": 0,
+    "prompt_tokens": 15238,
+    "completion_tokens": 954,
+    "prompt_cache_hit_tokens": 2560,
+    "reasoning_tokens": 0
+   },
+   "g1_s0": {
+    "calls": 32,
+    "errors": 0,
+    "prompt_tokens": 88960,
+    "completion_tokens": 5530,
+    "prompt_cache_hit_tokens": 54912,
+    "reasoning_tokens": 0
+   },
+   "g1_s1": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 116520,
+    "completion_tokens": 6755,
+    "prompt_cache_hit_tokens": 68608,
+    "reasoning_tokens": 0
+   },
+   "g1_s2": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 114216,
+    "completion_tokens": 6267,
+    "prompt_cache_hit_tokens": 74624,
+    "reasoning_tokens": 0
+   },
+   "c0_s0": {
+    "calls": 36,
+    "errors": 0,
+    "prompt_tokens": 90784,
+    "completion_tokens": 6540,
+    "prompt_cache_hit_tokens": 63104,
+    "reasoning_tokens": 0
+   },
+   "c0_s1": {
+    "calls": 16,
+    "errors": 0,
+    "prompt_tokens": 38772,
+    "completion_tokens": 3346,
+    "prompt_cache_hit_tokens": 28160,
+    "reasoning_tokens": 0
+   },
+   "c0_s2": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 100620,
+    "completion_tokens": 7667,
+    "prompt_cache_hit_tokens": 69376,
+    "reasoning_tokens": 0
+   },
+   "g2_s0": {
+    "calls": 15,
+    "errors": 0,
+    "prompt_tokens": 41178,
+    "completion_tokens": 3536,
+    "prompt_cache_hit_tokens": 26496,
+    "reasoning_tokens": 0
+   },
+   "g2_s1": {
+    "calls": 18,
+    "errors": 0,
+    "prompt_tokens": 50037,
+    "completion_tokens": 4364,
+    "prompt_cache_hit_tokens": 38016,
+    "reasoning_tokens": 0
+   },
+   "g2_s2": {
+    "calls": 40,
+    "errors": 0,
+    "prompt_tokens": 126747,
+    "completion_tokens": 7867,
+    "prompt_cache_hit_tokens": 76800,
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_cache_hit_tokens": 691840,
+  "reasoning_tokens": 0,
+  "cost_cny": 0.7243928000000001
+ },
+ "llm_cost": 0.7243928000000001,
+ "llm_model": "deepseek-flash"
+}

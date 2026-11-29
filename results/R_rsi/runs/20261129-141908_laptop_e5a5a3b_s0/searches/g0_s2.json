@@ -1,0 +1,359 @@
+{
+ "label": "g0",
+ "seed": 2,
+ "start": "fitted",
+ "start_gain": 0.0,
+ "evolve_gain": -7.31442658503817,
+ "select_gain": 9.029210715238833,
+ "select_valid": true,
+ "tuned_evolve_gain": -14.312904605452658,
+ "tuned_select_gain": -16.661859990822137,
+ "n_calls": 40,
+ "stop": "calls",
+ "n_accepted": 6,
+ "n_valid": 34,
+ "n_patch_failed": 0,
+ "last_gain_at": 33,
+ "prompt_tokens": 101856,
+ "completion_tokens": 7763,
+ "cost_est": 0.07169328,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "Give run_tests a shorter TTL (its p50 is 16.8s but p90 is 84s; pinning for the full 84s wastes memory and lowers its hit rate anyway) so long-running tests don'",
+   "delta_pct": 11.7,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Make the TTL for run_tests and install depend on context size and memory pressure — shorten run_tests TTL under high memory pressure so its cache doesn't pin me",
+   "delta_pct": 264.63,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3110s vs ref 1257s",
+    "starvation: mean max wait 2470s vs ref 754s"
+   ]
+  },
+  {
+   "i": 2,
+   "change": "Cap run_tests ttl to the p75 (40s) instead of p90 (84s) so long test runs do not pin memory that starves other requests, while keeping short test runs cached.",
+   "delta_pct": 19.1,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "For long-running tools (run_tests, install, bash) whose ttl exceeds a memory-pressure threshold, release instead of protect so waiting requests aren't blocked, ",
+   "delta_pct": 74.85,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1779s vs ref 1257s"
+   ]
+  },
+  {
+   "i": 4,
+   "change": "Instead of hard-pinning run_tests caches for a fixed 84s TTL, cap its protection time using an estimate from the observed tool history so long tests release mem",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "Give run_tests a shorter p75-based TTL (40s) instead of p90 (84s), since its cache hit rate is already low (0.16-0.58) and long pins waste memory that starves o",
+   "delta_pct": 19.1,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "Make the TTL for `run_tests` scale with the queue length so that under contention long test runs protect for less time, freeing memory for queued requests while",
+   "delta_pct": 11.59,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "Give run_tests a shorter TTL (30s, between p50 and p75) since its p50 is 16.8s and longer pins waste memory without improving its low hit rate.",
+   "delta_pct": 15.81,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "For the long, highly-variable run_tests tool, use a shorter TTL derived from the observed tool history (p50-ish) instead of the full p90 84s, so its low hit rat",
+   "delta_pct": -3.1,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "When a cache arrives back on the queue, only pin it if the remaining TTL would still cover a plausible wait; otherwise leave it evictable so queued long-context",
+   "delta_pct": 257.54,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3153s vs ref 1257s",
+    "starvation: mean max wait 2482s vs ref 754s"
+   ]
+  },
+  {
+   "i": 10,
+   "change": "In `priority`, break ties by attained_service (least-served first) among requests enqueued at the same time, so short tasks behind a long-running one aren't stu",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "Make run_tests (and install) TTL adaptive: protect for the tool's p50-based estimate, and extend to p90 only when memory is not under pressure (gpu_free_bytes h",
+   "delta_pct": 1.52,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "When the predicted TTL is very long (run_tests), cap it by the program's remaining context size relative to GPU pressure — but instead, use a graduated scheme: ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In `priority`, add a small fixed bias so that requests whose cache is still resident (kv_bytes > 0) run before those that would need a full recompute, breaking ",
+   "delta_pct": -0.1,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "When memory is under pressure, shorten the run_tests TTL using its observed history median so long test pins don't starve queued requests.",
+   "delta_pct": 11.92,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "When a cache returns on the queue, only pin it if the remaining TTL plausibly covers the expected wait; otherwise leave it evictable so it does not block others",
+   "delta_pct": 204.31,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 2738s vs ref 1257s",
+    "starvation: mean max wait 2184s vs ref 754s"
+   ]
+  },
+  {
+   "i": 16,
+   "change": "When run_tests returns to the queue, scale its protection TTL down under memory pressure (many queued/running requests) so long test pins don't block others, wh",
+   "delta_pct": 4.83,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "When run_tests finishes, scale its TTL by current GPU pressure (shorter when memory is tight) so long test pins don't block queued requests, using gpu_free_byte",
+   "delta_pct": 9.62,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "When a run_tests cache returns to the queue, pin it only for the remaining time its own history median suggests (capped), rather than the full arrival-time pin,",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "In `on_turn_arrival`, when the program's cache is still resident, pin it only if the remaining TTL still covers a plausible wait (a small constant), otherwise l",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In `on_turn_arrival`, keep the cache evictable (release) rather than pinning it while queued when the program is a long-tool returner under heavy memory pressur",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In `priority`, replace the fixed 2.0 recompute bias with a bias proportional to the program's context size (larger contexts cost more to recompute), so bigger e",
+   "delta_pct": -0.37,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "In `priority`, replace the fixed 2.0 recompute bias with a smaller bias that scales with GPU pressure, so under heavy memory pressure cached requests still get ",
+   "delta_pct": 0.16,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "When a cache returns on the queue, keep it evictable (release) instead of pinning, so queued arrivals never block others' memory while still benefiting if it su",
+   "delta_pct": 280.27,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 3185s vs ref 1257s",
+    "starvation: mean max wait 2575s vs ref 754s"
+   ]
+  },
+  {
+   "i": 24,
+   "change": "In `on_turn_arrival`, when the tool was `run_tests` (long wait), pin the cache only if its remaining ttl still covers a plausible wait; otherwise keep it evicta",
+   "delta_pct": 20.27,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In `priority`, reduce the recompute bias for run_tests returners (whose caches are often already evicted) so they don't jump ahead of cached requests, while kee",
+   "delta_pct": -1.46,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In `on_turn_complete`, for `run_tests` use the per-program history mean (not median) capped by the tool p90, so heavy-tailed test runs get a tighter but still m",
+   "delta_pct": -3.89,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 27,
+   "change": "In `priority`, cap the recompute bias so evicted requests don't get unboundedly preferred over cached ones (avoiding the starvation seen when cached requests we",
+   "delta_pct": 0.29,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "Make the run_tests TTL floor adaptive: when the program's own observed run_tests mean is high, keep the longer predicted TTL rather than clamping to the p90, so",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In `priority`, replace the fixed arrival-time-plus-bias score with attained-service-weighted fairness (Continuum-style virtual time) so long-running tasks that ",
+   "delta_pct": 3.34,
+   "valid": false,
+   "accepted": false,
+   "reasons": [
+    "tail: mean p99 1723s vs ref 1257s"
+   ]
+  },
+  {
+   "i": 30,
+   "change": "In `priority`, when a returned request's cache was evicted and its preceding tool was long (`run_tests`/`install`), scale the recompute bias by the queue length",
+   "delta_pct": 2.38,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In `priority`, give requests whose cache was evicted a bias that decreases as their context is larger only up to a moderate cap (context_tokens/8000 instead of ",
+   "delta_pct": 0.02,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 32,
+   "change": "In `priority`, cap the recompute bias at a small constant so evicted requests get only a mild boost instead of an unbounded one that grows with context size.",
+   "delta_pct": -0.0,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 33,
+   "change": "In `on_turn_complete`, when the tool is `run_tests` and the cache cannot be protected for its likely duration (system is under memory pressure via queue_len), r",
+   "delta_pct": 1.01,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 34,
+   "change": "In `priority`, make the recompute bias larger for evicted requests with long contexts (uncapped for very large contexts that are most expensive to recompute), r",
+   "delta_pct": 1.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 35,
+   "change": "In `on_turn_complete`, for `run_tests`, use the per-program median (robust to outliers) instead of mean, floored at the p50 so short-but-typical tests still get",
+   "delta_pct": 3.51,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 36,
+   "change": "In `on_turn_complete`, add an adaptive multiplier for `run_tests` using the program's own observed run_tests mean so programs whose tests typically run long kee",
+   "delta_pct": 11.09,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 37,
+   "change": "In `priority`, only apply the recompute bias when the queue is short enough that boosting an evicted request won't delay many cached requests behind it (suppres",
+   "delta_pct": 0.95,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 38,
+   "change": "For `run_tests`, raise the TTL floor from 20s to 30s so more long tests keep their cache, reducing the low run_tests hit rate under load.",
+   "delta_pct": 0.93,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 39,
+   "change": "In `on_turn_arrival`, when the returned request's cache was evicted and the preceding tool was short, keep it evictable (\"release\") rather than pinning, so chea",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 5.0,\n 'max_ttl': 60.0,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 7.892,\n                 'edit': 0.165,\n                 'grep': 0.601,\n                 'install': 29.226,\n                 'read_file': 0.144,\n                 'run_tests': 84.468}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool == \"run_tests\":\n            hist = [d for (n, d) in p.tool_history if n == \"run_tests\"]\n            if hist:\n                mean = sum(hist) / len(hist)\n                ttl = min(ttl, max(20.0, mean))\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        # Prefer already-cached requests slightly: helps avoid recompute stalls.\n        # Evicted large contexts are expensive to recompute; prefer them by size.\n        bias = 0.0 if p.kv_bytes > 0 else min(3.0, 1.0 + p.context_tokens / 4000.0)\n        return p.arrival_time + bias\n"
+}

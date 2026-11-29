@@ -1,0 +1,279 @@
+{
+ "label": "g1",
+ "seed": 0,
+ "start": "tuned",
+ "start_gain": -12.02899597273328,
+ "evolve_gain": -12.481807235285148,
+ "select_gain": -3.556018020534013,
+ "select_valid": true,
+ "tuned_evolve_gain": -12.02899597273328,
+ "tuned_select_gain": -10.830442209520497,
+ "n_calls": 32,
+ "stop": "patience",
+ "n_accepted": 5,
+ "n_valid": 32,
+ "n_patch_failed": 0,
+ "last_gain_at": 27,
+ "prompt_tokens": 88960,
+ "completion_tokens": 5530,
+ "cost_est": 0.057266239999999996,
+ "attempts": [
+  {
+   "i": 0,
+   "change": "In priority(), subtract a small bounded bias for programs whose last tool was long (run_tests/install) so they re-enter decode sooner, while keeping arrival_tim",
+   "delta_pct": 0.37,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 1,
+   "change": "Cap run_tests TTL by the program's observed run_tests history (max seen duration × small multiplier) so long run_tests caches aren't held beyond their actual ne",
+   "delta_pct": -0.22,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 2,
+   "change": "In priority(), add a small tie-break offset that favors programs whose last tool was short (already-likely-to-return), so short-tool tasks get a tiny priority b",
+   "delta_pct": 0.18,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 3,
+   "change": "In priority(), subtract a small bounded bias from arrival_time for programs with a long-running last tool (run_tests/install) so they re-enter the queue slightl",
+   "delta_pct": 0.02,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 4,
+   "change": "In priority(), add a small bounded bias favoring programs with more turns finished (longer-running tasks) so they aren't stuck behind fresh arrivals, reducing t",
+   "delta_pct": 0.68,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 5,
+   "change": "In priority(), add a small bounded bias that favors programs with higher turn_index (further along, so finishing them sooner reduces mean completion time), keep",
+   "delta_pct": 1.39,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 6,
+   "change": "In priority(), subtract a small bounded bias for programs that have already completed at least one turn (turn_index>=1) so re-entering tasks decode sooner than ",
+   "delta_pct": 0.64,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 7,
+   "change": "In priority(), subtract a small bounded bias for programs whose last tool was edit/read_file (short, near-certain return) so they re-enter decode sooner, while ",
+   "delta_pct": 1.21,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 8,
+   "change": "In on_turn_complete, cap bash TTL by the program's observed bash history (max seen × small multiplier) so long bash caches aren't held beyond their actual need,",
+   "delta_pct": 5.36,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 9,
+   "change": "In priority(), add a small bounded bias that favors programs whose last tool was bash (medium duration, high return probability), so they re-enter decode sooner",
+   "delta_pct": 0.51,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 10,
+   "change": "In priority(), add a small bounded bias that favors programs with large context_tokens (heavier to recompute if evicted) so they re-enter decode sooner, keeping",
+   "delta_pct": -0.0,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 11,
+   "change": "In priority(), add a small bounded tie-break offset that favors programs with larger context_tokens (more costly to recompute), so they re-enter decode sooner w",
+   "delta_pct": -0.29,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 12,
+   "change": "In priority(), add a small bounded bias favoring programs with smaller context_tokens (cheap to prefill if evicted, so let them in sooner) to reduce queue wait ",
+   "delta_pct": 0.29,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 13,
+   "change": "In priority(), add a small bounded bias favoring programs with fewer completed turns (fresh tasks) so their first turn starts sooner, reducing tail latency with",
+   "delta_pct": 0.62,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 14,
+   "change": "Extend the tool_history-based TTL cap to install (like run_tests) so install caches aren't held beyond observed durations, using a slightly generous multiplier.",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 15,
+   "change": "In on_turn_complete, cap bash TTL by the program's observed bash history (max seen × 1.5 + 2.0), mirroring the run_tests cap, so long bash caches aren't held be",
+   "delta_pct": 5.05,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 16,
+   "change": "In on_turn_complete, cap grep TTL by the program's observed grep history (max seen × 1.5 + 2.0), mirroring the run_tests cap, so long grep caches aren't held be",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 17,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs with fewer turns finished (fresh tasks) so their first turn starts sooner, reducing tail l",
+   "delta_pct": 0.29,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 18,
+   "change": "Add a small bounded tie-break offset in priority() favoring programs with larger kv_bytes (cache still resident, so starting them avoids a fresh prefill), keepi",
+   "delta_pct": -0.01,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 19,
+   "change": "In priority(), add a small bounded tie-break offset that favors programs with a larger turn_index (further along) so they finish sooner, keeping the existing co",
+   "delta_pct": 1.52,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 20,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs whose last tool was run_tests (long tool, cache likely still pinned/resident) so they re-e",
+   "delta_pct": 0.96,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 21,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs whose last tool was run_tests (long tool, high recompute cost if evicted) so they re-enter",
+   "delta_pct": 0.96,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 22,
+   "change": "In priority(), add a small bounded bias that favors programs whose last tool was run_tests (long tool, high recompute cost and low hit rate), so they re-enter d",
+   "delta_pct": 1.45,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 23,
+   "change": "Add a small bounded tie-break offset in priority() favoring programs currently running (num_running context) is not available per-program, so instead favor prog",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 24,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs whose last tool was read_file/edit (very short tools, cache almost certainly still residen",
+   "delta_pct": 1.51,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 25,
+   "change": "In priority(), scale the context-token bonus by turn_index so later turns (more sunk prefill cost) get a slightly stronger small-context preference, bounded to ",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 26,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs with larger kv_bytes (resident cache) to reduce prefill stalls, keeping the existing conte",
+   "delta_pct": -0.0,
+   "valid": true,
+   "accepted": true,
+   "reasons": []
+  },
+  {
+   "i": 27,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs with larger kv_bytes (cache resident) to avoid re-prefill on re-entry.",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 28,
+   "change": "In on_turn_complete, cap bash TTL by the program's observed bash history (max seen × 1.5 + 2.0), mirroring the run_tests cap, so long bash caches aren't held be",
+   "delta_pct": 5.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 29,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs with a larger attained_service (sunk GPU work) so they finish sooner, keeping the existing",
+   "delta_pct": 0.0,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 30,
+   "change": "In on_turn_complete, cap bash TTL by the program's observed bash history (max seen × 1.5 + 2.0), mirroring the run_tests cap, so long bash caches aren't held be",
+   "delta_pct": 5.33,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  },
+  {
+   "i": 31,
+   "change": "In priority(), add a small bounded tie-break offset favoring programs whose last tool was bash (medium-length tool with high hit rate) so they re-enter promptly",
+   "delta_pct": 0.04,
+   "valid": true,
+   "accepted": false,
+   "reasons": []
+  }
+ ],
+ "best_source": "\"\"\"Continuum 风格：按工具预测时长定存活时间，按任务先来先服务。\n\nttl_by_tool 是离线统计出的每类工具的存活时间（由 evolve 集的耗时分位数得到），0 表示不保留。\n\"\"\"\n\nPARAMS = {'default_ttl': 24.92831971363967,\n 'max_ttl': 127.54501165089926,\n 'protect_on_arrival': True,\n 'ttl_by_tool': {'bash': 24.605,\n                 'edit': 0.316,\n                 'grep': 1.613,\n                 'install': 43.73,\n                 'read_file': 0.286,\n                 'run_tests': 262.947}}\n\n\nclass Policy:\n    def on_turn_complete(self, p, s):\n        ttl = PARAMS[\"ttl_by_tool\"].get(p.last_tool, PARAMS[\"default_ttl\"])\n        if p.last_tool == \"run_tests\":\n            seen = [d for (n, d) in p.tool_history if n == \"run_tests\"]\n            if seen:\n                ttl = min(ttl, max(seen) * 1.5 + 2.0)\n        if ttl <= 0 or ttl > PARAMS[\"max_ttl\"]:\n            return (\"release\", 0.0)\n        return (\"protect\", ttl)\n\n    def on_turn_arrival(self, p, s):\n        return \"protect\" if PARAMS[\"protect_on_arrival\"] else \"none\"\n\n    def priority(self, p, s):\n        return (p.arrival_time\n                - min(p.context_tokens, 20000) * 1e-4\n                - min(p.kv_bytes, 200000000) * 1e-9\n                - min(p.kv_bytes, 200000000) * 2e-9)\n"
+}
