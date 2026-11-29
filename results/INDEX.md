@@ -58,6 +58,7 @@
 
 | 开始时间 | 机器 | 提交 | 种子 | 改动的配置 | 标定 | 状态 | 主指标 | 数值 | 对照 | 对照值 | 相对变化 | 结论 | 目录 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 06:25:26 | cs528 | f966c1f | 0 | split=select n_tasks=100 rates=[0.08, 0.09] no_touch=[] policies={'continuum': 'continuum_fitted', 'real_tuned': 'policies/evolved/A_real_tuned_s2.py', 'real_greedy_tuned': 'policies/evolved/A_real_greedy_tuned_s2.py', 'placeholder_greedy': 'policies/evolved/A_greedy_s2.py'} | cs528_3090_qwen25_7b | ok | 步进模型对真机平均完成时间的平均绝对误差(%) | 9.61 | 占位标定的误差(%) | 52.8 |  | 8 个格子 | [打开](F_fidelity/runs/20261129-062526_cs528_f966c1f_s0/summary.md) |
 | 2026-11-29 01:55:37 | cs528 | f966c1f | 0 |  | cs528_3090_qwen25_7b | ok | 步进模型对真机平均完成时间的平均绝对误差(%) | 6.44 | 占位标定的误差(%) | 25.6 |  | 8 个格子 | [打开](F_fidelity/runs/20261129-015537_cs528_f966c1f_s0/summary.md) |
 
 ## P0_headroom — 预先检查：有没有可进化的空间（Q1）
