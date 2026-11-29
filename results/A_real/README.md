@@ -34,4 +34,6 @@ oneshot 和 best_of_n 的候选沿用 `A_offline` 里已经生成的，只重新
 - 和 `A_offline` 合起来看：大模型搜索在一个模拟器上找到了调参找不到的结构（占位标定，1/9 的种子），
   在另一个更真实的模拟器上没有再找到。"进化优于调参"在这个场景里不是稳定结论。
 
-真机上的验证见 `results/F_fidelity/README.md`。
+**真机验证**（详见 `results/F_fidelity/README.md` 第二次运行）：种子 2 的 `continuum_tuned` 和 `greedy_tuned`
+放到真机上，到达率 0.08 / 0.09 时比默认 Continuum 快 11.6% / 7.2% 和 14.5% / 12.3%，排序与模拟器预测一致。
+`placeholder_greedy` 在真机上快 7.8% / 6.3%，p99 比默认差 7% / 12%，没有像模拟器里那样超过 20% 的线。
