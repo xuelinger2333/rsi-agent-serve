@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import shutil
 import tarfile
 from pathlib import Path
@@ -101,32 +102,82 @@ def openevolve_search(system: str, initial_source: str, iterations: int, seed: i
     return res
 
 
+_BLOCK = re.compile(r"<{5,} *SEARCH[^\n]*\n(.*?)\n?={5,}[^\n]*\n(.*?)\n?>{5,} *REPLACE", re.S)
+
+DIFF_FORMAT = """Reply in exactly this format and nothing else (do NOT output the whole file):
+CHANGE: <one sentence describing the change>
+<<<<<<< SEARCH
+<lines copied exactly from the current best policy, including indentation>
+=======
+<the lines that replace them>
+>>>>>>> REPLACE
+Up to 3 such blocks. Each SEARCH text must occur exactly once in the current file; keep it as short as possible
+(only the lines you change). To insert code, put a neighbouring line in SEARCH and repeat it in the replacement."""
+
+
+def apply_patch(source: str, reply: str) -> str:
+    """把回复里的 SEARCH/REPLACE 块应用到 source 上；匹配不上或不唯一就抛 ValueError。
+
+    模型没按格式、直接给了完整文件时按完整文件处理（钱已经花了，不浪费这次调用）。
+    """
+    blocks = _BLOCK.findall(reply)
+    if not blocks:
+        if "```" in reply and "class Policy" in reply:
+            return llm.extract_code(reply)
+        raise ValueError("no SEARCH/REPLACE block")
+    for old, new in blocks:
+        if not old.strip():
+            raise ValueError("empty SEARCH text")
+        n = source.count(old)
+        if n > 1:
+            raise ValueError("SEARCH text is not unique")
+        if n == 1:
+            source = source.replace(old, new, 1)
+            continue
+        # 容忍行尾空白的差别；缩进必须一致
+        lines, want = source.split("\n"), [l.rstrip() for l in old.split("\n")]
+        have = [l.rstrip() for l in lines]
+        hits = [i for i in range(len(have) - len(want) + 1) if have[i:i + len(want)] == want]
+        if len(hits) != 1:
+            raise ValueError("SEARCH text not found in the current policy" if not hits else "SEARCH text is not unique")
+        lines[hits[0]:hits[0] + len(want)] = new.split("\n")
+        source = "\n".join(lines)
+    return source if source.endswith("\n") else source + "\n"
+
+
 def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: int, temperature: float,
-                  parallel: int = 4, history_len: int = 8, score_fn=None, arm: str = "greedy") -> dict:
+                  parallel: int = 4, history_len: int = 8, score_fn=None, arm: str = "greedy", diff: bool = False,
+                  patience: int | None = None, max_change_lines: int = 10, max_tokens: int = 4096,
+                  min_gain: float = 0.001) -> dict:
     """最朴素的迭代改进：永远从当前最好的策略出发，每次只让大模型做一处小改动，变好才接受。
 
     和 OpenEvolve 方案的区别：父代永远是当前最好（不从差策略出发），改动幅度被限制在几行以内，
     并且把最近几次尝试的结果告诉模型。每轮并行生成 parallel 个子代，总调用次数 = budget。
+
+    省钱的两个开关（默认关闭，行为与原来一致）：
+      diff=True     模型只输出 SEARCH/REPLACE 补丁，不重写整份文件
+      patience=N    连续 N 个候选都没有带来至少 min_gain 的相对提升就提前停
     """
     import asyncio
 
     best_src, best = initial_source, initial_rec
     history: list[str] = []
-    cands, used, stop = [], 0, False
+    cands, attempts, used, since, stop = [], [], 0, 0, ""
 
     def prompt() -> list[dict]:
-        hist = "\n".join(f"- {h}" for h in history[-history_len:]) or "- (none yet)"
+        hist = "\n".join(f"- {h}" for h in (history[-history_len:] if history_len else [])) or "- (none yet)"
         user = (f"Current best policy:\n```python\n{best_src}```\n\nIts evaluation feedback:\n{best['feedback']}\n\n"
                 f"Recent attempts (each was one change to the best policy at that time):\n{hist}\n\n"
-                "Make ONE small, targeted change to the current best policy: alter at most about 10 lines and keep "
+                f"Make ONE small, targeted change to the current best policy: alter at most about {max_change_lines} lines and keep "
                 "everything else byte-for-byte identical. Do not repeat a change that already failed.\n"
-                "Reply with a first line `CHANGE: <one sentence describing the change>` and then the complete "
-                "file in one ```python block.")
+                + (DIFF_FORMAT if diff else
+                   "Reply with a first line `CHANGE: <one sentence describing the change>` and then the complete "
+                   "file in one ```python block."))
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
     async def one(msgs):
         try:
-            return await llm.achat(msgs, temperature=temperature, tag=arm)
+            return await llm.achat(msgs, temperature=temperature, tag=arm, max_tokens=max_tokens)
         except llm.BudgetExceeded as e:
             return e
         except Exception as e:
@@ -138,32 +189,46 @@ def greedy_search(system: str, initial_source: str, initial_rec: dict, budget: i
     while used < budget and not stop:
         n = min(parallel, budget - used)
         replies = asyncio.run(batch(prompt(), n))
-        parent_jct = best["jct_mean"]
+        parent_src, parent_jct = best_src, best["jct_mean"]
         for reply in replies:
-            used += 1
             if isinstance(reply, llm.BudgetExceeded):
-                stop = True
+                stop = "budget"
                 continue
+            used += 1
+            since += 1
+            att = {"i": used - 1, "change": "?", "delta_pct": None, "valid": False, "accepted": False, "reasons": []}
+            attempts.append(att)
             if isinstance(reply, Exception):
+                att["reasons"] = [f"llm_error: {reply}"[:160]]
                 cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"llm_error: {reply}"]}))
                 continue
             change = next((ln.split("CHANGE:", 1)[1].strip() for ln in reply.splitlines() if "CHANGE:" in ln), "?")[:160]
+            att["change"] = change
             try:
-                src = llm.extract_code(reply)
+                src = apply_patch(parent_src, reply) if diff else llm.extract_code(reply)
             except Exception as e:
-                history.append(f"{change} -> no code block in reply")
-                cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"no_code: {e}"]}))
+                kind = "patch_failed" if diff else "no_code"
+                history.append(f"{change} -> " + (f"patch did not apply ({e})" if diff else "no code block in reply"))
+                att["reasons"] = [f"{kind}: {e}"]
+                cands.append(("", {"valid": False, "jct_mean": None, "reasons": [f"{kind}: {e}"]}))
                 continue
             rec = (score_fn or score_source)(src, arm=arm, extra={"i": used - 1, "change": change, "parent_jct": parent_jct})
             cands.append((src, rec))
+            att.update(valid=rec["valid"], reasons=[r[:120] for r in rec["reasons"][:3]])
             if rec.get("jct_mean"):
                 d = 100 * (rec["jct_mean"] / parent_jct - 1)
+                att["delta_pct"] = round(d, 2)
                 history.append(f"{change} -> mean JCT {d:+.1f}% vs its parent"
                                + ("" if rec["valid"] else f", INVALID ({'; '.join(rec['reasons'])[:120]})"))
             else:
                 history.append(f"{change} -> did not run ({'; '.join(rec['reasons'])[:120]})")
             if rec["valid"] and rec["jct_mean"] < best["jct_mean"]:
+                if rec["jct_mean"] < best["jct_mean"] * (1 - min_gain):
+                    since = 0
                 best_src, best = src, rec
+                att["accepted"] = True
+        if patience and since >= patience and not stop:
+            stop = "patience"
     res = _pick(cands + [(initial_source, initial_rec)])
-    res["n_evals"] = len(cands)
+    res.update(n_evals=len(cands), n_calls=used, stop=stop or "calls", attempts=attempts)
     return res

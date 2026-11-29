@@ -1,0 +1,29 @@
+title: 阶段 R：搜索方法由大模型自己改，逐代比较（Q5）
+# 内层：小步迭代改策略（只输出补丁、连续无进步就提前停）。外层：大模型读上一代的搜索记录，改搜索方法。
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+n_tasks: 240
+rates: [0.07, 0.08, 0.09]
+arrival_seeds: 2
+search_seeds: [0, 1, 2]     # 每一代在这几个种子上各搜一次（与 A_real 的种子 0/1/2 是同一份评估负载）
+calls: 40                   # 每次搜索的大模型调用次数上限，各代相同，外层不能改
+tune_trials: 100            # "tuned" 起点的数值调参次数（只花模拟器时间）
+generations: 2              # 外层改几次方法
+control_after: 1            # 第 1 代之后，把第 0 代方法原样再跑一遍作对照
+meta_temperature: 0.3
+llm_budget_cny: 1.0         # 按 .env 单价估算的上限；实际扣费比估算高约三成
+method0:                    # 第 0 代 = A_real 里的 greedy：从离线拟合的 Continuum 出发，没有额外指导
+  start: fitted
+  guidance: ""
+  temperature: 0.8
+  parallel: 4
+  history_len: 8
+  max_change_lines: 10
+  patience: 16
+smoke:
+  n_tasks: 120
+  rates: [0.08]
+  arrival_seeds: 1
+  search_seeds: [0, 1]
+  calls: 6
+  tune_trials: 6
+  generations: 1

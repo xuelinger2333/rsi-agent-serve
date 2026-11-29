@@ -146,6 +146,7 @@ class RunContext:
 def run_experiment(exp_id: str, seed: int = 0, smoke: bool = False, unseal: bool = False,
                    overrides: dict | None = None, resume: str | None = None) -> Path:
     import rsi.exp.experiments  # noqa: F401  注册所有实验
+    import rsi.exp.rsi_loop  # noqa: F401
 
     if exp_id not in EXPERIMENTS:
         raise SystemExit(f"未知实验 {exp_id}；可选：{', '.join(sorted(EXPERIMENTS))}")

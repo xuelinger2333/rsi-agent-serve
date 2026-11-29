@@ -127,3 +127,36 @@ def test_step_prefill_is_first_come_first_served():
 def test_step_context_slows_prefill():
     # prefill_b 让位置越靠后的 token 越慢：100 个 token 一步，耗时 = 0.01*100 + 1e-4*100^2 = 2 秒
     assert _sim([(0.0, _one_turn("a", 100, 1))], _step_cal(prefill_b=1e-4))["a"] == pytest.approx(2.0)
+
+
+def test_apply_patch():
+    import pytest
+    from rsi.evolve.search import apply_patch
+    src = "class Policy:\n    A = 1\n    B = 2\n    def f(self):\n        return self.A\n"
+    r = "CHANGE: x\n<<<<<<< SEARCH\n    A = 1\n=======\n    A = 3\n    C = 4\n>>>>>>> REPLACE\n"
+    assert apply_patch(src, r) == src.replace("    A = 1\n", "    A = 3\n    C = 4\n")
+    # 行尾空白不同也能对上；删除一行
+    r = "<<<<<<< SEARCH\n    B = 2  \n=======\n>>>>>>> REPLACE"
+    assert apply_patch(src, r) == src.replace("    B = 2\n", "\n")
+    # 两个块依次应用
+    r = "<<<<<<< SEARCH\n    A = 1\n=======\n    A = 5\n>>>>>>> REPLACE\n<<<<<<< SEARCH\n    B = 2\n=======\n    B = 6\n>>>>>>> REPLACE"
+    assert "A = 5" in apply_patch(src, r) and "B = 6" in apply_patch(src, r)
+    for bad in ("<<<<<<< SEARCH\n    Z = 9\n=======\n    Z = 1\n>>>>>>> REPLACE",       # 找不到
+                "<<<<<<< SEARCH\n    \n=======\nx\n>>>>>>> REPLACE", "no blocks here"):
+        with pytest.raises(ValueError):
+            apply_patch(src, bad)
+    with pytest.raises(ValueError):         # 不唯一
+        apply_patch("x = 1\ny = 1\nx = 1\n", "<<<<<<< SEARCH\nx = 1\n=======\nx = 2\n>>>>>>> REPLACE")
+    full = "```python\nclass Policy:\n    pass\n```"
+    assert apply_patch(src, full) == "class Policy:\n    pass\n"
+
+
+def test_clamp_method():
+    from rsi.exp.rsi_loop import clamp_method, parse_meta
+    base = {"start": "fitted", "guidance": "", "temperature": 0.8, "parallel": 4, "history_len": 8,
+            "max_change_lines": 10, "patience": 16}
+    m = clamp_method({"start": "weird", "guidance": "g" * 3000, "temperature": 9, "parallel": "2", "patience": 1,
+                      "unknown": 1}, base, 40)
+    assert m["start"] == "fitted" and len(m["guidance"]) == 1500 and m["temperature"] == 1.2
+    assert m["parallel"] == 2 and m["patience"] == 8 and "unknown" not in m and m["history_len"] == 8
+    assert parse_meta('text {"diagnosis": "d", "method": {"start": "tuned"}} tail')["method"]["start"] == "tuned"
