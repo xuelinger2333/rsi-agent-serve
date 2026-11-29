@@ -1,0 +1,20 @@
+calibration: calibration/cs528_3090_qwen25_7b.yaml
+traces:
+  evolve: traces/synthetic/evolve.jsonl
+  select: traces/synthetic/select.jsonl
+  test: traces/synthetic/test.jsonl
+  drift: traces/synthetic/drift.jsonl
+title: 模拟器与真机对照（Q3）
+old_calibration: calibration/placeholder_3090_7b.yaml
+split: select
+n_tasks: 100
+rates:
+- 0.08
+- 0.09
+collapse_s: 5400
+policies:
+  continuum: continuum_fitted
+  real_tuned: policies/evolved/A_real_tuned_s2.py
+  rsi_g1: policies/evolved/R_rsi_g1_s2.py
+relative_to: continuum
+no_touch: []
